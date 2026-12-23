@@ -878,7 +878,7 @@
                                         ) : (
                                             <button onClick={() => setEditing({ type: 'card', item: card })} className="h-11 text-left text-base font-semibold text-primary-deep">결제일 입력하기</button>
                                         )}
-                                        <button onClick={() => navigate('/timeline')} className="mt-auto pt-3 border-t border-outline text-left">
+                                        <button onClick={() => navigate('/timeline', { state: { month } })} className="mt-auto pt-3 border-t border-outline text-left">
                                             <span className="block text-sm leading-5 text-on-surface-variant">전체 카드 합계</span>
                                             <span className="block leading-[26px] font-bold tabular-nums whitespace-nowrap" style={fitAmount(sumBilled(expenses, month), 18)}>{formatCurrency(sumBilled(expenses, month))}원</span>
                                         </button>
@@ -925,7 +925,9 @@
         const TimelinePage = () => {
             const { expenses, categories } = useContext(DataContext);
             const navigate = useNavigate();
-            const [month, setMonth] = useState(thisMonthIndex());
+            const location = useLocation();
+            // 이번 달에 쓴 돈은 다음 달에 나가므로 다음 달 결제 내역을 먼저 보여준다
+            const [month, setMonth] = useState((location.state && location.state.month) || thisMonthIndex() + 1);
             const [view, setView] = useState('date');
 
             const total = sumBilled(expenses, month);
