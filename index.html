@@ -136,6 +136,8 @@
             const [user, setUser] = useState(null);
             const [hasSynced, setHasSynced] = useState(false);
             const [isLoading, setIsLoading] = useState(true);
+            const [syncError, setSyncError] = useState(false);
+            const [syncAttempt, setSyncAttempt] = useState(0);
 
             // Auth State Change listener
             useEffect(() => {
@@ -155,6 +157,7 @@
             useEffect(() => {
                 if (!user) {
                     setHasSynced(false);
+                    setSyncError(false);
                     return;
                 }
 
@@ -167,8 +170,9 @@
                         .single();
 
                     if (error && error.code !== 'PGRST116') {
+                        // Leave hasSynced as is: marking it synced here would upload local data over the cloud copy
                         console.error('Error fetching user data:', error);
-                        setHasSynced(true);
+                        setSyncError(true);
                         setIsLoading(false);
                         return;
                     }
@@ -188,11 +192,12 @@
                             });
                     }
                     setHasSynced(true);
+                    setSyncError(false);
                     setIsLoading(false);
                 };
 
                 fetchUserData();
-            }, [user]);
+            }, [user, syncAttempt]);
 
             // Save to localStorage (if offline/guest) or Supabase (if logged in)
             useEffect(() => {
@@ -234,7 +239,13 @@
             };
 
             const handleLogout = async () => {
-                await supabaseClient.auth.signOut();
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) {
+                    // Still signed in: swapping in local data here would upload it over the cloud copy
+                    console.error('Logout failed:', error);
+                    alert('로그아웃하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+                    return;
+                }
                 const localExpenses = localStorage.getItem('financier_expenses');
                 setExpenses(localExpenses ? JSON.parse(localExpenses) : defaultExpenses);
                 const localCards = localStorage.getItem('financier_cards');
@@ -250,6 +261,20 @@
                     user, handleLogout, handleKakaoLogin, isLoading 
                 }}>
                     {children}
+                    {user && syncError && !hasSynced && (
+                        <div role="alertdialog" aria-modal="true" aria-labelledby="sync-error-title" className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/40">
+                            <div className="w-full max-w-sm bg-white rounded-[2rem] p-6 space-y-5 text-center shadow-lg">
+                                <div className="space-y-2">
+                                    <h2 id="sync-error-title" className="text-on-surface font-extrabold text-lg">데이터를 불러오지 못했습니다</h2>
+                                    <p className="text-sm text-on-surface-variant">클라우드에 저장된 내역을 보호하기 위해 동기화를 멈췄습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+                                </div>
+                                <button onClick={() => setSyncAttempt(n => n + 1)} disabled={isLoading} className="w-full py-3.5 bg-primary text-on-primary font-bold rounded-2xl disabled:opacity-50">
+                                    {isLoading ? '불러오는 중...' : '다시 시도'}
+                                </button>
+                                <button onClick={handleLogout} className="w-full text-xs font-bold text-on-surface-variant">로그아웃</button>
+                            </div>
+                        </div>
+                    )}
                 </DataContext.Provider>
             );
         };
