@@ -475,6 +475,15 @@
             </button>
         );
 
+        // 홈에서 여러 건을 한눈에 보기 위한 한 줄짜리 행
+        const CompactRow = ({ title, sub, amount, onClick }) => (
+            <button onClick={onClick} className="w-full h-11 flex items-center gap-2 text-left">
+                <span className="min-w-0 truncate text-[15px] font-semibold">{title}</span>
+                <span className="shrink-0 text-[13px] text-on-surface-variant tabular-nums">{sub}</span>
+                <span className="ml-auto shrink-0 text-[15px] font-semibold tabular-nums">{formatCurrency(amount)}원</span>
+            </button>
+        );
+
         const BarRow = ({ title, sub, amount, percent, action, onClick }) => {
             const Tag = onClick ? 'button' : 'div';
             return (
@@ -790,6 +799,10 @@
 
             const cardExpenses = card ? expenses.filter(e => e.card === card.key) : [];
             const cardInstallments = card ? installments.filter(e => e.card === card.key) : [];
+            // 쓴 날이 최근인 순서, 같은 날이면 나중에 기록한 것부터
+            const recentExpenses = cardExpenses.map((e, i) => ({ e, i }))
+                .sort((a, b) => a.e.date < b.e.date ? 1 : a.e.date > b.e.date ? -1 : b.i - a.i)
+                .slice(0, 3).map(x => x.e);
             const due = card ? getDueInfo(card.dueDay) : null;
 
             const onScroll = () => {
@@ -836,14 +849,21 @@
                                 </div>
 
                                 <section className="flex flex-col gap-2.5">
+                                    <SectionHead title="최근 사용 내역" />
+                                    <Box className="px-[18px] py-1.5">
+                                        {recentExpenses.map(e => {
+                                            const day = parseDay(e.date);
+                                            return <CompactRow key={e.id} title={e.title} sub={(day.getMonth() + 1) + '/' + day.getDate() + (e.isInstallment ? ' · ' + e.months + '개월' : '') + (e.overtimeMeal ? ' · 야근식대' : '')} amount={e.amount} onClick={() => navigate('/add-expense', { state: { id: e.id } })} />;
+                                        })}
+                                        {recentExpenses.length === 0 && <Empty>아직 이 카드로 쓴 내역이 없어요.</Empty>}
+                                    </Box>
+                                </section>
+
+                                <section className="flex flex-col gap-2.5">
                                     <SectionHead title="이 카드의 할부" action={installments.length > 0 && '자세히 보기'} onAction={() => navigate('/installments')} />
                                     <Box className="px-[18px] py-1.5">
                                         {cardInstallments.map(item => (
-                                            <button key={item.id} onClick={() => navigate('/add-expense', { state: { id: item.id } })} className="w-full h-11 flex items-center gap-2 text-left">
-                                                <span className="min-w-0 truncate text-[15px] font-semibold">{item.title}</span>
-                                                <span className="shrink-0 text-[13px] text-on-surface-variant tabular-nums">{item.paidMonths} / {item.months}회</span>
-                                                <span className="ml-auto shrink-0 text-[15px] font-semibold tabular-nums">{formatCurrency(item.monthlyAmount)}원</span>
-                                            </button>
+                                            <CompactRow key={item.id} title={item.title} sub={item.paidMonths + ' / ' + item.months + '회'} amount={item.monthlyAmount} onClick={() => navigate('/add-expense', { state: { id: item.id } })} />
                                         ))}
                                         {cardInstallments.length > 0 && (
                                             <p className="h-11 flex items-center justify-between border-t border-outline text-[13px] text-on-surface-variant">
