@@ -755,11 +755,11 @@
 
         // 홈
         const CardArt = ({ card, color }) => (
-            <div className="relative h-[196px] rounded-[20px] overflow-hidden" style={{ background: color.base, color: color.ink }}>
-                <span className="absolute right-0 bottom-0 w-[132px] h-[132px]" style={{ background: color.big }}></span>
-                <span className="absolute right-[132px] bottom-0 w-[66px] h-[66px]" style={{ background: color.small }}></span>
-                <span className="absolute right-0 bottom-[132px] w-[66px] h-[66px]" style={{ background: color.top }}></span>
-                <div className="absolute left-[22px] top-5 right-[80px]">
+            <div className="relative h-[100px] rounded-[20px] overflow-hidden" style={{ background: color.base, color: color.ink }}>
+                <span className="absolute right-0 bottom-0 w-[68px] h-[68px]" style={{ background: color.big }}></span>
+                <span className="absolute right-[68px] bottom-0 w-[34px] h-[34px]" style={{ background: color.small }}></span>
+                <span className="absolute right-0 bottom-[68px] w-[34px] h-[34px]" style={{ background: color.top }}></span>
+                <div className="absolute left-[22px] top-4 right-[80px]">
                     <p className="text-xl leading-7 font-bold truncate">{card.name}</p>
                     {card.nickname && <p className="text-[13px] leading-[18px] truncate">{card.nickname}</p>}
                 </div>
