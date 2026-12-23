@@ -940,7 +940,7 @@
                     </div>
                     <Box className="px-[18px] py-1">
                         {list.map((e, i) => (
-                            <Row key={e.id} title={e.title} sub={e.card + ' · ' + (e.isInstallment ? '할부 ' + (month - getBillingMonth(e.date) + 1) + ' / ' + e.months + '회' : e.category)} value={formatCurrency(getBilledAmount(e, month)) + '원'} last={i === list.length - 1} onClick={() => open(e.id)} />
+                            <Row key={e.id} title={e.title} sub={e.card + ' · ' + (e.isInstallment ? '할부 ' + (month - getBillingMonth(e.date) + 1) + ' / ' + e.months + '회' : e.category + (e.overtimeMeal ? ' · 야근식대' : ''))} value={formatCurrency(getBilledAmount(e, month)) + '원'} last={i === list.length - 1} onClick={() => open(e.id)} />
                         ))}
                     </Box>
                 </section>
@@ -1136,6 +1136,15 @@
         );
         const formControl = 'min-w-0 border-0 bg-transparent py-2 text-right text-base font-semibold focus:ring-0';
 
+        const SwitchRow = ({ label, note, checked, onChange, last }) => (
+            <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={`w-full py-3.5 flex items-center justify-between gap-3 text-left ${last ? '' : 'border-b border-outline'}`}>
+                <span>
+                    <span className="block text-base leading-[22px] font-semibold">{label}</span>
+                    <span className="block text-[13px] leading-[18px] text-on-surface-variant">{note}</span>
+                </span>
+                <span className={`w-[52px] h-8 p-[3px] rounded-full shrink-0 flex transition-colors ${checked ? 'bg-primary justify-end' : 'bg-dot justify-start'}`}><span className="w-[26px] h-[26px] rounded-full bg-surface"></span></span>
+            </button>
+        );
         const AddExpensePage = () => {
             const { expenses, addExpense, updateExpense, deleteExpense, cards, categories, budgetSettings, budgetLogs, setBudgetLogs } = useContext(DataContext);
             const navigate = useNavigate();
@@ -1150,7 +1159,9 @@
             const [card, setCard] = useState(original ? original.card : cards.length > 0 ? cards[0].name : '');
             const [category, setCategory] = useState(original ? original.category : categories.length > 0 ? categories[0] : '기타');
             const [months, setMonths] = useState(original && original.isInstallment ? original.months : 1);
-            const [useBudget, setUseBudget] = useState(original ? !!linkedLog : true);
+            const [overtimeMeal, setOvertimeMeal] = useState(!!(original && original.overtimeMeal));
+            // 야근식대였던 지출은 생활비 내역이 없으므로, 야근식대를 끄면 기본값(생활비에서 빼기)으로 돌아간다
+            const [useBudget, setUseBudget] = useState(original && !original.overtimeMeal ? !!linkedLog : true);
 
             const amount = toNumber(amountStr);
             const isInstallment = months > 1;
@@ -1177,12 +1188,13 @@
                     category,
                     isInstallment,
                     months,
-                    monthlyAmount: isInstallment ? Math.floor(amount / months) : amount
+                    monthlyAmount: isInstallment ? Math.floor(amount / months) : amount,
+                    overtimeMeal: overtimeMeal && !isInstallment
                 };
                 if (original) updateExpense(original.id, exp); else addExpense(exp);
 
                 // 생활비 내역은 지출과 연결해 두어 수정·삭제가 함께 반영된다
-                const keepLog = useBudget && !isInstallment;
+                const keepLog = useBudget && !isInstallment && !exp.overtimeMeal;
                 if (keepLog && linkedLog) {
                     setBudgetLogs(prev => prev.map(l => l.id === linkedLog.id ? { ...l, title: exp.title, amount, date } : l));
                 } else if (keepLog) {
@@ -1242,13 +1254,8 @@
                                 <Box className="px-[18px] py-4 flex justify-between gap-3 text-base"><span className="text-on-surface-variant">매달 나가는 돈</span><span className="font-semibold tabular-nums">{formatCurrency(Math.floor(amount / months))}원</span></Box>
                             ) : (
                                 <Box className="px-[18px]">
-                                    <button type="button" role="switch" aria-checked={useBudget} onClick={() => setUseBudget(!useBudget)} className="w-full py-3.5 flex items-center justify-between gap-3 text-left">
-                                        <span>
-                                            <span className="block text-base leading-[22px] font-semibold">생활비에서 빼기</span>
-                                            <span className="block text-[13px] leading-[18px] text-on-surface-variant">{budgetNote}</span>
-                                        </span>
-                                        <span className={`w-[52px] h-8 p-[3px] rounded-full shrink-0 flex transition-colors ${useBudget ? 'bg-primary justify-end' : 'bg-dot justify-start'}`}><span className="w-[26px] h-[26px] rounded-full bg-surface"></span></span>
-                                    </button>
+                                    <SwitchRow label="야근식대" note="카드값에만 넣고 생활비에서는 빼지 않아요" checked={overtimeMeal} onChange={setOvertimeMeal} last={overtimeMeal} />
+                                    {!overtimeMeal && <SwitchRow label="생활비에서 빼기" note={budgetNote} checked={useBudget} onChange={setUseBudget} last />}
                                 </Box>
                             )}
                         </main>
