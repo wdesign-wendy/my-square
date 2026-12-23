@@ -2,51 +2,39 @@
 <html class="light" lang="ko">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <title>My Square - Smart Expense Tracker</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon512.png">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#F4F5F7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="My Square">
-    <link as="style" crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet"/>
     <script>
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#FF6B00",
-                        "primary-container": "#ffe8d6",
+                        "primary": "#2F6BFF",
+                        "primary-deep": "#1D4FD0",
+                        "primary-container": "#D6E4FF",
                         "on-primary": "#ffffff",
-                        "on-primary-container": "#FF6B00",
-                        "secondary": "#222222",
-                        "secondary-container": "#f5f5f5",
-                        "on-secondary": "#ffffff",
-                        "on-secondary-container": "#222222",
+                        "background": "#F4F5F7",
                         "surface": "#ffffff",
-                        "surface-variant": "#f5f5f7",
-                        "on-surface": "#1a1a1a",
-                        "on-surface-variant": "#666666",
-                        "outline": "#e5e5e7",
-                        "outline-variant": "#f0f0f3",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-low": "#f9f9fb",
-                        "surface-container": "#f4f4f6",
-                        "surface-container-high": "#ededf0",
-                        "surface-container-highest": "#e2e2e7",
-                        "secondary-fixed": "#FF6B00",
-                        "tertiary-container": "#fff0e5",
-                        "on-tertiary-container": "#FF6B00",
+                        "on-surface": "#14151A",
+                        "on-surface-variant": "#5B6172",
+                        "outline": "#EEF0F5",
+                        "track": "#EDF0F6",
+                        "segment": "#E6E8EE",
+                        "dot": "#B9BECB",
+                        "placeholder": "#747A8A",
+                        "danger": "#D3302F",
                     },
                     fontFamily: {
-                        "sans": ['Manrope', 'Pretendard Variable', 'sans-serif'],
-                        "headline": ['Manrope', 'Pretendard Variable', 'sans-serif'],
-                        "body": ['Manrope', 'Pretendard Variable', 'sans-serif'],
-                        "label": ['Manrope', 'Pretendard Variable', 'sans-serif']
+                        "sans": ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'sans-serif'],
                     },
                     borderRadius: {"DEFAULT": "0.375rem", "md": "0.375rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "3xl": "1.5rem", "full": "9999px"},
                 },
@@ -54,17 +42,18 @@
         }
     </script>
     <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
         body {
-            font-family: 'Manrope', 'Pretendard Variable', sans-serif;
+            font-family: "Pretendard Variable", Pretendard, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
             letter-spacing: -0.02em;
-            min-height: max(884px, 100dvh);
+            word-break: keep-all;
+            min-height: 100dvh;
         }
-        .donut-segment {
-            transition: stroke-dashoffset 1s ease-in-out, stroke 0.3s ease;
+        button, input, select { letter-spacing: inherit; }
+        .no-scrollbar { scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; scroll-behavior: auto !important; }
         }
     </style>
     <!-- Core Libraries -->
@@ -77,7 +66,7 @@
     <!-- Supabase JS Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-surface text-on-surface">
+<body class="bg-background text-on-surface">
     <div id="root"></div>
 
     <script type="text/babel">
@@ -133,9 +122,56 @@
                 return saved ? JSON.parse(saved) : defaultCategories;
             });
 
+            // New states for Assets & Budget Diary
+            const defaultAssets = [
+                { id: 'a1', name: '예시 적금', amount: 3000000, memo: '27.12.31 만기' },
+                { id: 'a2', name: '예시 비상금 통장', amount: 1000000, memo: '' },
+                { id: 'a3', name: '예시 청약 통장', amount: 1000000, memo: '' },
+            ];
+
+            const defaultSavingsGoal = {
+                targetAmount: 10000000,
+                targetDate: '2027-12-31',
+                memo: '예시 목표: 1,000만원 모으기'
+            };
+
+            const defaultBudgetSettings = {
+                monthlyLimit: 500000,
+                fixedCosts: 300000,
+                fixedCostsMemo: '예시: 통신 + 교통 + 구독'
+            };
+
+            const defaultBudgetLogs = [
+                { id: 'b1', date: '2026-07-01', title: '예시 장보기', amount: 30000 },
+                { id: 'b2', date: '2026-07-02', title: '예시 점심', amount: 10000 },
+                { id: 'b3', date: '2026-07-03', title: '예시 커피', amount: 5000 }
+            ];
+
+            const [assets, setAssets] = useState(() => {
+                const saved = localStorage.getItem('financier_assets');
+                return saved ? JSON.parse(saved) : defaultAssets;
+            });
+
+            const [savingsGoal, setSavingsGoal] = useState(() => {
+                const saved = localStorage.getItem('financier_savings_goal');
+                return saved ? JSON.parse(saved) : defaultSavingsGoal;
+            });
+
+            const [budgetSettings, setBudgetSettings] = useState(() => {
+                const saved = localStorage.getItem('financier_budget_settings');
+                return saved ? JSON.parse(saved) : defaultBudgetSettings;
+            });
+
+            const [budgetLogs, setBudgetLogs] = useState(() => {
+                const saved = localStorage.getItem('financier_budget_logs');
+                return saved ? JSON.parse(saved) : defaultBudgetLogs;
+            });
+
             const [user, setUser] = useState(null);
             const [hasSynced, setHasSynced] = useState(false);
             const [isLoading, setIsLoading] = useState(true);
+            const [syncError, setSyncError] = useState(false);
+            const [syncAttempt, setSyncAttempt] = useState(0);
 
             // Auth State Change listener
             useEffect(() => {
@@ -155,6 +191,7 @@
             useEffect(() => {
                 if (!user) {
                     setHasSynced(false);
+                    setSyncError(false);
                     return;
                 }
 
@@ -167,8 +204,9 @@
                         .single();
 
                     if (error && error.code !== 'PGRST116') {
+                        // Leave hasSynced as is: marking it synced here would upload local data over the cloud copy
                         console.error('Error fetching user data:', error);
-                        setHasSynced(true);
+                        setSyncError(true);
                         setIsLoading(false);
                         return;
                     }
@@ -177,22 +215,27 @@
                         if (data.data.expenses) setExpenses(data.data.expenses);
                         if (data.data.cards) setCards(data.data.cards);
                         if (data.data.categories) setCategories(data.data.categories);
+                        if (data.data.assets) setAssets(data.data.assets);
+                        if (data.data.savingsGoal) setSavingsGoal(data.data.savingsGoal);
+                        if (data.data.budgetSettings) setBudgetSettings(data.data.budgetSettings);
+                        if (data.data.budgetLogs) setBudgetLogs(data.data.budgetLogs);
                     } else {
                         // First-time login: sync existing local storage data to cloud
                         await supabaseClient
                             .from('user_data')
                             .upsert({
                                 user_id: user.id,
-                                data: { expenses, cards, categories },
+                                data: { expenses, cards, categories, assets, savingsGoal, budgetSettings, budgetLogs },
                                 updated_at: new Date().toISOString()
                             });
                     }
                     setHasSynced(true);
+                    setSyncError(false);
                     setIsLoading(false);
                 };
 
                 fetchUserData();
-            }, [user]);
+            }, [user, syncAttempt]);
 
             // Save to localStorage (if offline/guest) or Supabase (if logged in)
             useEffect(() => {
@@ -200,6 +243,10 @@
                     localStorage.setItem('financier_expenses', JSON.stringify(expenses));
                     localStorage.setItem('financier_cards', JSON.stringify(cards));
                     localStorage.setItem('financier_categories', JSON.stringify(categories));
+                    localStorage.setItem('financier_assets', JSON.stringify(assets));
+                    localStorage.setItem('financier_savings_goal', JSON.stringify(savingsGoal));
+                    localStorage.setItem('financier_budget_settings', JSON.stringify(budgetSettings));
+                    localStorage.setItem('financier_budget_logs', JSON.stringify(budgetLogs));
                     return;
                 }
 
@@ -210,14 +257,14 @@
                         .from('user_data')
                         .upsert({
                             user_id: user.id,
-                            data: { expenses, cards, categories },
+                            data: { expenses, cards, categories, assets, savingsGoal, budgetSettings, budgetLogs },
                             updated_at: new Date().toISOString()
                         });
                     if (error) console.error('Failed to sync to cloud:', error);
                 }, 1000);
 
                 return () => clearTimeout(delayDebounce);
-            }, [expenses, cards, categories, user, hasSynced]);
+            }, [expenses, cards, categories, assets, savingsGoal, budgetSettings, budgetLogs, user, hasSynced]);
 
             const addExpense = (exp) => setExpenses(prev => [...prev, exp]);
             const updateExpense = (id, newExp) => setExpenses(prev => prev.map(e => e.id === id ? newExp : e));
@@ -234,812 +281,977 @@
             };
 
             const handleLogout = async () => {
-                await supabaseClient.auth.signOut();
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) {
+                    // Still signed in: swapping in local data here would upload it over the cloud copy
+                    console.error('Logout failed:', error);
+                    alert('로그아웃하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+                    return;
+                }
                 const localExpenses = localStorage.getItem('financier_expenses');
                 setExpenses(localExpenses ? JSON.parse(localExpenses) : defaultExpenses);
                 const localCards = localStorage.getItem('financier_cards');
                 setCards(localCards ? JSON.parse(localCards) : defaultCards);
                 const localCategories = localStorage.getItem('financier_categories');
                 setCategories(localCategories ? JSON.parse(localCategories) : defaultCategories);
+                
+                const localAssets = localStorage.getItem('financier_assets');
+                setAssets(localAssets ? JSON.parse(localAssets) : defaultAssets);
+                const localGoal = localStorage.getItem('financier_savings_goal');
+                setSavingsGoal(localGoal ? JSON.parse(localGoal) : defaultSavingsGoal);
+                const localSettings = localStorage.getItem('financier_budget_settings');
+                setBudgetSettings(localSettings ? JSON.parse(localSettings) : defaultBudgetSettings);
+                const localLogs = localStorage.getItem('financier_budget_logs');
+                setBudgetLogs(localLogs ? JSON.parse(localLogs) : defaultBudgetLogs);
             };
 
             return (
                 <DataContext.Provider value={{ 
                     expenses, addExpense, updateExpense, deleteExpense, 
                     cards, setCards, categories, setCategories, 
+                    assets, setAssets, savingsGoal, setSavingsGoal, 
+                    budgetSettings, setBudgetSettings, budgetLogs, setBudgetLogs,
                     user, handleLogout, handleKakaoLogin, isLoading 
                 }}>
                     {children}
+                    {user && syncError && !hasSynced && (
+                        <div role="alertdialog" aria-modal="true" aria-labelledby="sync-error-title" aria-describedby="sync-error-desc" className="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-black/40">
+                            <div className="w-full max-w-sm bg-surface rounded-[24px] p-5">
+                                <h2 id="sync-error-title" className="text-xl font-bold">데이터를 불러오지 못했어요</h2>
+                                <p id="sync-error-desc" className="mt-2 text-[15px] leading-[22px] text-on-surface-variant">클라우드에 저장된 내역을 보호하기 위해 동기화를 멈췄어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+                                <button autoFocus onClick={() => setSyncAttempt(n => n + 1)} disabled={isLoading} className="mt-5 w-full h-14 rounded-2xl bg-primary text-on-primary text-[17px] font-bold disabled:opacity-50">
+                                    {isLoading ? '불러오는 중...' : '다시 시도'}
+                                </button>
+                                <button onClick={handleLogout} className="mt-2 w-full h-11 rounded-xl text-sm font-semibold text-on-surface-variant">로그아웃</button>
+                            </div>
+                        </div>
+                    )}
                 </DataContext.Provider>
             );
         };
 
+        // --- Helpers ---
+        const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+        const toDateStr = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        const parseDay = (str) => {
+            const p = (str || '').split('-').map(Number);
+            return new Date(p[0], p[1] - 1, p[2]);
+        };
+        const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+        const formatDay = (str) => {
+            const d = parseDay(str);
+            return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEK[d.getDay()] + '요일';
+        };
+        const toNumber = (str) => parseInt(String(str || '').replace(/[^0-9]/g, '')) || 0;
+        const toAmountInput = (str) => {
+            const raw = String(str || '').replace(/[^0-9]/g, '').slice(0, 10);
+            return raw ? formatCurrency(parseInt(raw)) : '';
+        };
+        const thisMonthIndex = () => {
+            const now = new Date();
+            return now.getFullYear() * 12 + now.getMonth();
+        };
+
+        // 한 지출이 특정 청구월(연*12+월)에 얼마로 잡히는지
+        const getBilledAmount = (exp, monthIndex) => {
+            const billingMonth = getBillingMonth(exp.date);
+            if (!exp.isInstallment) return billingMonth === monthIndex ? exp.amount : 0;
+            return monthIndex >= billingMonth && monthIndex < billingMonth + exp.months ? exp.monthlyAmount : 0;
+        };
+        const sumBilled = (expenses, monthIndex) => expenses.reduce((acc, exp) => acc + getBilledAmount(exp, monthIndex), 0);
+
+        const getActiveInstallments = (expenses) => {
+            const current = thisMonthIndex();
+            return expenses.filter(exp => {
+                if (!exp.isInstallment) return false;
+                const purchase = parseDay(exp.date);
+                const purchaseMonth = purchase.getFullYear() * 12 + purchase.getMonth();
+                return current >= purchaseMonth && current < getBillingMonth(exp.date) + exp.months;
+            }).map(exp => {
+                const billingMonth = getBillingMonth(exp.date);
+                const paidMonths = Math.max(0, current - billingMonth + 1);
+                const endMonths = billingMonth + exp.months - 1;
+                return {
+                    ...exp,
+                    paidMonths,
+                    remainingBalance: Math.max(0, exp.amount - exp.monthlyAmount * paidMonths),
+                    progressPercent: (paidMonths / exp.months) * 100,
+                    endMonths,
+                    endDateStr: Math.floor(endMonths / 12) + '년 ' + (endMonths % 12 + 1) + '월'
+                };
+            });
+        };
+
+        const getBudgetStatus = (budgetSettings, budgetLogs) => {
+            const today = new Date();
+            const limit = budgetSettings ? budgetSettings.monthlyLimit : 500000;
+            const logs = budgetLogs.filter(log => {
+                if (!log.date) return false;
+                const d = parseDay(log.date);
+                return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+            }).sort((a, b) => parseDay(b.date) - parseDay(a.date));
+            const spent = logs.reduce((acc, log) => acc + log.amount, 0);
+            const remaining = limit - spent;
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+            const daysLeft = lastDay - today.getDate() + 1;
+            return { limit, logs, spent, remaining, daysLeft, daily: Math.max(0, Math.floor(remaining / daysLeft)) };
+        };
+
+        // 카드별 결제일(dueDay)로 이번 달 결제 날짜와 남은 날을 계산
+        const getDueInfo = (dueDay) => {
+            if (!dueDay) return null;
+            const now = new Date();
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const day = Math.min(dueDay, lastDay);
+            const diff = day - now.getDate();
+            return {
+                label: (now.getMonth() + 1) + '월 ' + day + '일',
+                note: diff > 0 ? diff + '일 남았어요' : diff === 0 ? '오늘이에요' : '이번 달은 지났어요'
+            };
+        };
+
+        const CARD_COLORS = [
+            { base: '#2F6BFF', big: '#9CCBFF', small: '#DCEBFF', top: '#5C8EFF', ink: '#FFFFFF' },
+            { base: '#12B5A0', big: '#A6EBDD', small: '#DDF8F2', top: '#3FC9B7', ink: '#04302A' },
+            { base: '#FFB81F', big: '#FFE39A', small: '#FFF3D1', top: '#FFCB57', ink: '#3D2900' },
+            { base: '#FF7A66', big: '#FFC9BF', small: '#FFE7E2', top: '#FF9686', ink: '#3D0D05' },
+            { base: '#7A5CFA', big: '#CFC3FF', small: '#EAE5FF', top: '#957CFF', ink: '#FFFFFF' }
+        ];
+        // 순서를 바꾸거나 지워도 카드 색이 유지되도록 번호를 저장
+        const withColors = (cards) => cards.map((c, i) => (c.color === undefined ? { ...c, color: i } : c));
+        const getCardColor = (cards, name) => {
+            const idx = cards.findIndex(c => c.name === name);
+            if (idx < 0) return CARD_COLORS[0];
+            const n = cards[idx].color === undefined ? idx : cards[idx].color;
+            return CARD_COLORS[n % CARD_COLORS.length];
+        };
+
         // --- Shared Components ---
-        const TopAppBar = ({ title, showBack = false }) => {
-            const navigate = useNavigate();
+        const ICONS = {
+            home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+            list: 'M5 6h14M5 12h14M5 18h9',
+            plus: 'M12 5v14M5 12h14',
+            asset: 'M5 20V11M12 20V4M19 20v-6',
+            settings: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1',
+            left: 'M15 5l-7 7 7 7',
+            right: 'M9 5l7 7-7 7',
+            close: 'M6 6l12 12M18 6L6 18'
+        };
+        const Icon = ({ name, size = 24 }) => (
+            <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d={ICONS[name]} /></svg>
+        );
+        const MoreIcon = () => (
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
+        );
+
+        const Won = ({ value, className = '', style }) => (
+            <span style={style} className={`font-bold tracking-[-0.035em] tabular-nums ${className}`}>{formatCurrency(value)}<span className="text-[0.55em] font-semibold">원</span></span>
+        );
+        // 두 칸 배치에서 금액이 길거나 화면이 좁으면 글자를 줄여 칸을 넘지 않게 한다
+        const fitAmount = (value, max, room = 56) => ({ fontSize: 'min(' + max + 'px, ' + (room / (formatCurrency(value).length + 1.6)).toFixed(2) + 'vw)' });
+        const Box = ({ children, className = '' }) => <div className={`bg-surface rounded-[22px] ${className}`}>{children}</div>;
+        const Empty = ({ children }) => <p className="py-7 text-center text-[15px] leading-[22px] text-on-surface-variant">{children}</p>;
+
+        const SectionHead = ({ title, action, onAction }) => (
+            <div className="flex items-center justify-between px-1">
+                <h2 className="text-lg leading-[26px] font-bold">{title}</h2>
+                {action && <button onClick={onAction} className="-my-3 py-3 pl-4 text-sm text-on-surface-variant">{action}</button>}
+            </div>
+        );
+
+        const Row = ({ title, sub, value, note, lead, last, onClick }) => (
+            <button onClick={onClick} className={`w-full py-3 flex items-center gap-3.5 text-left ${last ? '' : 'border-b border-outline'}`}>
+                {lead}
+                <span className="flex-1 min-w-0">
+                    <span className="block text-base leading-[22px] font-semibold truncate">{title}</span>
+                    {sub && <span className="block text-[13px] leading-[18px] text-on-surface-variant truncate">{sub}</span>}
+                </span>
+                <span className="text-right shrink-0">
+                    <span className="block text-base leading-[22px] font-semibold tabular-nums">{value}</span>
+                    {note && <span className="block text-[13px] leading-[18px] text-on-surface-variant">{note}</span>}
+                </span>
+            </button>
+        );
+
+        const BarRow = ({ title, sub, amount, percent, onClick }) => {
+            const Tag = onClick ? 'button' : 'div';
             return (
-                <header className="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl border-b border-outline-variant">
-                    <div className="flex justify-between items-center px-6 h-16 w-full max-w-md mx-auto">
-                        <div className="flex items-center gap-3">
-                            {showBack ? (
-                                <button onClick={() => navigate(-1)} className="material-symbols-outlined text-primary hover:opacity-80 transition-opacity">arrow_back</button>
-                            ) : (
-                                <span className="material-symbols-outlined text-primary">account_balance_wallet</span>
-                            )}
-                            <h1 className="font-headline font-extrabold text-base tracking-tight text-on-surface">{title}</h1>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <Link to="/add-expense" className="bg-primary text-on-primary px-4 py-1.5 rounded-full text-xs font-bold hover:opacity-90 active:scale-95 transition-all shadow-sm shadow-primary/10">
-                                지출 추가
-                            </Link>
-                        </div>
-                    </div>
-                </header>
+                <Tag onClick={onClick} className="block w-full py-2.5 text-left">
+                    <span className="flex justify-between gap-3 text-base leading-[22px] font-semibold">
+                        <span className="truncate">{title}</span>
+                        <span className="shrink-0 tabular-nums">{formatCurrency(amount)}원</span>
+                    </span>
+                    {sub && <span className="block text-[13px] leading-[18px] text-on-surface-variant">{sub}</span>}
+                    <span className="mt-1.5 flex items-center gap-3">
+                        <span className="flex-1 h-2 rounded-full bg-track overflow-hidden"><span className="block h-full rounded-full bg-primary" style={{ width: Math.min(100, percent) + '%' }}></span></span>
+                        <span className="w-9 text-right text-[13px] leading-[18px] text-on-surface-variant tabular-nums">{Math.round(percent)}%</span>
+                    </span>
+                </Tag>
             );
         };
 
+        const Segment = ({ options, value, onChange }) => (
+            <div className="flex gap-1 p-1 rounded-[17px] bg-segment">
+                {options.map(o => (
+                    <button key={o.id} aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={`flex-1 h-11 rounded-[13px] text-[15px] font-semibold transition-colors ${value === o.id ? 'bg-surface text-on-surface' : 'text-on-surface-variant'}`}>{o.label}</button>
+                ))}
+            </div>
+        );
+
+        const CardThumb = ({ color }) => (
+            <span aria-hidden="true" className="w-12 h-8 rounded-md overflow-hidden flex justify-end items-end shrink-0" style={{ background: color.base }}>
+                <span className="w-[22px] h-[22px]" style={{ background: color.big }}></span>
+            </span>
+        );
+
+        const MonthBars = ({ data, height, labels }) => {
+            const max = Math.max(...data.map(d => d.value), 1);
+            return (
+                <div role="img" aria-label={data.map(d => d.label + ' ' + formatCurrency(d.value) + '원').join(', ')} className={`flex items-end ${labels ? 'gap-2.5' : 'gap-2'}`}>
+                    {data.map((d, i) => (
+                        <div key={d.label} className="flex-1 flex flex-col items-center gap-1.5">
+                            <span className={`w-full transition-all duration-500 ${labels ? 'rounded-lg' : 'rounded'} ${i === data.length - 1 ? 'bg-primary' : 'bg-primary-container'}`} style={{ height: Math.max(4, Math.round(d.value / max * height)) + 'px' }}></span>
+                            {labels && <span className={`text-[13px] leading-[18px] ${i === data.length - 1 ? 'font-bold' : 'text-on-surface-variant'}`}>{d.label}</span>}
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+        const lastSixMonths = (expenses, monthIndex) => Array.from({ length: 6 }, (_, i) => {
+            const m = monthIndex - 5 + i;
+            return { label: (m % 12 + 1) + '월', value: sumBilled(expenses, m) };
+        });
+
         const BottomNavBar = () => {
             const location = useLocation();
+            const tab = (path, label, icon) => {
+                const isActive = location.pathname === path;
+                return (
+                    <Link to={path} aria-current={isActive ? 'page' : undefined} className={`w-16 h-[52px] flex flex-col items-center justify-center gap-[3px] text-[11px] ${isActive ? 'font-bold text-on-surface' : 'font-medium text-on-surface-variant'}`}>
+                        <Icon name={icon} />
+                        <span>{label}</span>
+                    </Link>
+                );
+            };
             return (
-                <nav className="fixed bottom-6 left-6 right-6 z-50 rounded-[2rem] bg-surface/90 backdrop-blur-xl border border-outline shadow-lg max-w-sm mx-auto">
-                    <div className="flex justify-around items-center px-2 py-3 h-20">
-                        {['/', '/timeline', '/archive'].map((path) => {
-                            const isActive = location.pathname === path;
-                            const label = path === '/' ? '대시보드' : path === '/timeline' ? '타임라인' : '아카이브';
-                            const icon = path === '/' ? 'dashboard' : path === '/timeline' ? 'event_repeat' : 'inventory_2';
-                            return (
-                                <Link key={path} to={path} className="flex-1 flex flex-col items-center justify-center h-full">
-                                    <div className={`flex flex-col items-center justify-center w-20 py-2 rounded-2xl transition-all ${isActive ? 'bg-surface-container-high text-primary font-bold shadow-sm' : 'text-on-surface-variant opacity-60 hover:text-primary'}`}>
-                                        <span className="material-symbols-outlined" style={{fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0"}}>{icon}</span>
-                                        <span className="font-bold text-[9px] uppercase tracking-widest mt-1">{label}</span>
-                                    </div>
-                                </Link>
-                            );
-                        })}
+                <nav className="fixed bottom-0 inset-x-0 z-40 bg-surface" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+                    <div className="max-w-md mx-auto px-4 pt-2 flex justify-between items-start">
+                        {tab('/', '홈', 'home')}
+                        {tab('/timeline', '내역', 'list')}
+                        <Link to="/add-expense" aria-label="지출 추가" className="w-[52px] h-[52px] rounded-2xl bg-primary text-on-primary flex items-center justify-center active:scale-95 transition-transform"><Icon name="plus" size={26} /></Link>
+                        {tab('/asset', '자산', 'asset')}
+                        {tab('/archive', '설정', 'settings')}
                     </div>
                 </nav>
             );
         };
 
+        const Page = ({ title, children }) => (
+            <div className="min-h-screen pb-32 bg-background">
+                <div className="max-w-md mx-auto">
+                    {title && <header className="px-6 pt-6 pb-3"><h1 className="text-[22px] leading-8 font-bold">{title}</h1></header>}
+                    {children}
+                </div>
+                <BottomNavBar />
+            </div>
+        );
+        const BackHeader = ({ title, icon = 'left', label = '뒤로' }) => {
+            const navigate = useNavigate();
+            return (
+                <header className="px-3 pt-[18px] pb-1.5 flex items-center">
+                    <button aria-label={label} onClick={() => navigate(-1)} className="w-11 h-11 flex items-center justify-center"><Icon name={icon} /></button>
+                    <h1 className="flex-1 mr-11 text-center text-lg leading-[26px] font-bold">{title}</h1>
+                </header>
+            );
+        };
+
+        // 아래에서 올라오는 입력 창
+        const Sheet = ({ title, onClose, onSave, canSave = true, saveLabel = '저장', onDelete, children }) => {
+            useEffect(() => {
+                const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+                document.addEventListener('keydown', onKey);
+                return () => document.removeEventListener('keydown', onKey);
+            }, []);
+            return (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+                    <form role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()} onSubmit={e => { e.preventDefault(); if (onSave && canSave) onSave(); }}
+                        className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-surface rounded-t-[24px] px-5 pt-3" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
+                        <div className="flex items-center justify-between mb-2">
+                            <h2 className="text-lg leading-[26px] font-bold">{title}</h2>
+                            <button type="button" aria-label="닫기" onClick={onClose} className="w-11 h-11 -mr-2.5 flex items-center justify-center"><Icon name="close" /></button>
+                        </div>
+                        {children}
+                        {onSave && <button type="submit" disabled={!canSave} className="mt-5 w-full h-14 rounded-2xl bg-primary text-on-primary text-[17px] font-bold disabled:bg-segment disabled:text-on-surface-variant">{saveLabel}</button>}
+                        {onDelete && <button type="button" onClick={onDelete} className="mt-1 w-full h-12 text-[15px] font-semibold text-danger">삭제</button>}
+                    </form>
+                </div>
+            );
+        };
+        const Field = ({ label, hint, money, ...rest }) => (
+            <label className="block mt-3">
+                <span className="block text-sm leading-5 text-on-surface-variant">{label}</span>
+                <input {...rest} inputMode={money ? 'numeric' : rest.inputMode} className="mt-1 w-full h-[52px] rounded-[14px] border-0 bg-background px-4 text-base font-semibold focus:ring-2 focus:ring-primary" />
+                {hint && <span className="block mt-1 text-[13px] leading-[18px] text-on-surface-variant">{hint}</span>}
+            </label>
+        );
+
+        const BudgetSheet = ({ onClose }) => {
+            const { budgetSettings, setBudgetSettings } = useContext(DataContext);
+            const s = budgetSettings || { monthlyLimit: 500000, fixedCosts: 0, fixedCostsMemo: '' };
+            const [limit, setLimit] = useState(toAmountInput(s.monthlyLimit));
+            const [fixed, setFixed] = useState(toAmountInput(s.fixedCosts));
+            const [memo, setMemo] = useState(s.fixedCostsMemo || '');
+            return (
+                <Sheet title="생활비 기준" onClose={onClose} onSave={() => { setBudgetSettings({ monthlyLimit: toNumber(limit), fixedCosts: toNumber(fixed), fixedCostsMemo: memo }); onClose(); }}>
+                    <Field label="한 달 생활비 한도 (원)" hint="고정비를 뺀, 직접 쓰는 돈의 한도예요" money value={limit} onChange={e => setLimit(toAmountInput(e.target.value))} />
+                    <Field label="고정비 (원)" money value={fixed} onChange={e => setFixed(toAmountInput(e.target.value))} />
+                    <Field label="고정비 메모" value={memo} placeholder="예: 통신, 교통, 구독" onChange={e => setMemo(e.target.value)} />
+                </Sheet>
+            );
+        };
+        const GoalSheet = ({ onClose }) => {
+            const { savingsGoal, setSavingsGoal } = useContext(DataContext);
+            const g = savingsGoal || { targetAmount: 0, targetDate: '', memo: '' };
+            const [memo, setMemo] = useState(g.memo || '');
+            const [amount, setAmount] = useState(toAmountInput(g.targetAmount));
+            const [date, setDate] = useState(g.targetDate || '');
+            return (
+                <Sheet title="저축 목표" onClose={onClose} onSave={() => { setSavingsGoal({ targetAmount: toNumber(amount), targetDate: date, memo }); onClose(); }}>
+                    <Field label="목표 이름" value={memo} placeholder="예: 1,000만원 모으기" onChange={e => setMemo(e.target.value)} />
+                    <Field label="목표 금액 (원)" money value={amount} onChange={e => setAmount(toAmountInput(e.target.value))} />
+                    <Field label="목표 날짜" type="date" value={date} onChange={e => setDate(e.target.value)} />
+                </Sheet>
+            );
+        };
+        const AssetSheet = ({ asset, onClose }) => {
+            const { setAssets } = useContext(DataContext);
+            const [name, setName] = useState(asset ? asset.name : '');
+            const [amount, setAmount] = useState(asset ? toAmountInput(asset.amount) : '');
+            const [memo, setMemo] = useState(asset ? asset.memo || '' : '');
+            const save = () => {
+                const next = { name: name.trim(), amount: toNumber(amount), memo };
+                setAssets(prev => asset ? prev.map(a => a.id === asset.id ? { ...a, ...next } : a) : [...prev, { id: 'a_' + Date.now(), ...next }]);
+                onClose();
+            };
+            const remove = () => {
+                if (!confirm('이 자산을 삭제할까요?')) return;
+                setAssets(prev => prev.filter(a => a.id !== asset.id));
+                onClose();
+            };
+            return (
+                <Sheet title={asset ? '자산 수정' : '자산 추가'} onClose={onClose} onSave={save} canSave={!!name.trim() && (asset || toNumber(amount) > 0)} onDelete={asset && remove}>
+                    <Field label="이름" value={name} placeholder="예: 정기 적금" onChange={e => setName(e.target.value)} />
+                    <Field label="금액 (원)" money value={amount} onChange={e => setAmount(toAmountInput(e.target.value))} />
+                    <Field label="메모" value={memo} placeholder="예: 27.12.31 만기" onChange={e => setMemo(e.target.value)} />
+                </Sheet>
+            );
+        };
+        const LogSheet = ({ log, onClose }) => {
+            const { setBudgetLogs } = useContext(DataContext);
+            const [title, setTitle] = useState(log ? log.title : '');
+            const [amount, setAmount] = useState(log ? toAmountInput(log.amount) : '');
+            const [date, setDate] = useState(log ? log.date : toDateStr(new Date()));
+            const save = () => {
+                const next = { title: title.trim(), amount: toNumber(amount), date };
+                setBudgetLogs(prev => log ? prev.map(l => l.id === log.id ? { ...l, ...next } : l) : [...prev, { id: 'b_' + Date.now(), ...next }]);
+                onClose();
+            };
+            const remove = () => {
+                if (!confirm('이 생활비 내역을 삭제할까요?')) return;
+                setBudgetLogs(prev => prev.filter(l => l.id !== log.id));
+                onClose();
+            };
+            return (
+                <Sheet title={log ? '생활비 내역 수정' : '카드 없이 쓴 돈 기록'} onClose={onClose} onSave={save} canSave={!!title.trim() && toNumber(amount) > 0 && !!date} onDelete={log && remove}>
+                    <Field label="항목명" value={title} placeholder="예: 점심" onChange={e => setTitle(e.target.value)} />
+                    <Field label="금액 (원)" money value={amount} onChange={e => setAmount(toAmountInput(e.target.value))} />
+                    <Field label="쓴 날" type="date" value={date} onChange={e => setDate(e.target.value)} />
+                </Sheet>
+            );
+        };
+        const CardSheet = ({ card, onClose }) => {
+            const { cards, setCards } = useContext(DataContext);
+            const [name, setName] = useState(card ? card.name : '');
+            const [nickname, setNickname] = useState(card ? card.nickname || '' : '');
+            const [dueDay, setDueDay] = useState(card && card.dueDay ? String(card.dueDay) : '');
+            const isDefault = card && cards[0] && cards[0].id === card.id;
+            const [makeDefault, setMakeDefault] = useState(!!isDefault);
+            const duplicated = !card && cards.some(c => c.name === name.trim());
+            const save = () => {
+                const colored = withColors(cards);
+                const day = Math.min(31, toNumber(dueDay)) || null;
+                let next;
+                let id;
+                if (card) {
+                    id = card.id;
+                    next = colored.map(c => c.id === id ? { ...c, nickname, dueDay: day } : c);
+                } else {
+                    id = 'c' + Date.now();
+                    const color = colored.reduce((max, c) => Math.max(max, c.color), -1) + 1;
+                    next = [...colored, { id, name: name.trim(), nickname, dueDay: day, color }];
+                }
+                if (makeDefault) next = [...next.filter(c => c.id === id), ...next.filter(c => c.id !== id)];
+                setCards(next);
+                onClose();
+            };
+            const remove = () => {
+                if (!confirm('이 카드를 삭제할까요? 이미 기록한 지출은 남아 있어요.')) return;
+                setCards(withColors(cards).filter(c => c.id !== card.id));
+                onClose();
+            };
+            return (
+                <Sheet title={card ? card.name : '카드 추가'} onClose={onClose} onSave={save} canSave={!!name.trim() && !duplicated} onDelete={card && remove}>
+                    {!card && <Field label="카드 이름" value={name} placeholder="예: 삼성 탭탭" hint={duplicated ? '같은 이름의 카드가 있어요' : ''} onChange={e => setName(e.target.value)} />}
+                    <Field label="별명" value={nickname} placeholder="예: 생활비 카드" onChange={e => setNickname(e.target.value)} />
+                    <Field label="결제일 (매월 며칠)" value={dueDay} inputMode="numeric" placeholder="예: 25" onChange={e => setDueDay(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))} />
+                    {!isDefault && (
+                        <label className="mt-3 h-12 flex items-center gap-3 text-base font-semibold">
+                            <input type="checkbox" checked={makeDefault} onChange={e => setMakeDefault(e.target.checked)} className="w-5 h-5 rounded border-0 bg-segment text-primary focus:ring-primary" />
+                            기본 카드로 쓰기
+                        </label>
+                    )}
+                </Sheet>
+            );
+        };
+        const CategorySheet = ({ onClose }) => {
+            const { categories, setCategories } = useContext(DataContext);
+            const [name, setName] = useState('');
+            const value = name.trim();
+            return (
+                <Sheet title="카테고리" onClose={onClose} saveLabel="추가" canSave={!!value && !categories.includes(value)} onSave={() => { setCategories([...categories, value]); setName(''); }}>
+                    <div className="flex flex-wrap gap-2">
+                        {categories.map(cat => (
+                            <span key={cat} className="h-11 pl-4 rounded-[14px] bg-background flex items-center text-[15px] font-semibold">
+                                {cat}
+                                <button type="button" aria-label={cat + ' 삭제'} onClick={() => setCategories(categories.filter(c => c !== cat))} className="w-10 h-11 flex items-center justify-center text-on-surface-variant"><Icon name="close" size={16} /></button>
+                            </span>
+                        ))}
+                    </div>
+                    <Field label="새 카테고리" value={name} placeholder="예: 의료비" onChange={e => setName(e.target.value)} />
+                </Sheet>
+            );
+        };
+
         // --- Screens ---
 
-        // Screen 3: Dashboard
+        // 홈
+        const CardArt = ({ card, color }) => (
+            <div className="relative h-[196px] rounded-[20px] overflow-hidden" style={{ background: color.base, color: color.ink }}>
+                <span className="absolute right-0 bottom-0 w-[132px] h-[132px]" style={{ background: color.big }}></span>
+                <span className="absolute right-[132px] bottom-0 w-[66px] h-[66px]" style={{ background: color.small }}></span>
+                <span className="absolute right-0 bottom-[132px] w-[66px] h-[66px]" style={{ background: color.top }}></span>
+                <div className="absolute left-[22px] top-5 right-[80px]">
+                    <p className="text-xl leading-7 font-bold truncate">{card.name}</p>
+                    {card.nickname && <p className="text-[13px] leading-[18px] truncate">{card.nickname}</p>}
+                </div>
+            </div>
+        );
+
         const DashboardPage = () => {
-            const { expenses, categories } = useContext(DataContext);
-            const now = new Date();
-            const currentYear = now.getFullYear();
-            const currentMonth = now.getMonth();
-            
-            const nextMonthDate = new Date(currentYear, currentMonth + 1, 1);
-            const nextYearNum = nextMonthDate.getFullYear();
-            const nextMonthNum = nextMonthDate.getMonth();
-
-            const [sortMode, setSortMode] = useState('balance');
-            const currentMonths = currentYear * 12 + currentMonth;
-
-            const activeInstallments = expenses.filter(exp => {
-                if (!exp.isInstallment) return false;
-                const billingMonth = getBillingMonth(exp.date);
-                const purchaseDate = new Date(exp.date);
-                const purchaseMonth = purchaseDate.getFullYear() * 12 + purchaseDate.getMonth();
-                return currentMonths >= purchaseMonth && currentMonths < billingMonth + exp.months;
-            }).map(exp => {
-                const billingMonth = getBillingMonth(exp.date);
-                const paidMonths = Math.max(0, currentMonths - billingMonth + 1);
-                const remainingBalance = exp.amount - (exp.monthlyAmount * paidMonths);
-                const endMonths = billingMonth + exp.months - 1;
-                const endDateObj = new Date(Math.floor(endMonths / 12), endMonths % 12 + 1, 0);
-                const endDateStr = `${endDateObj.getFullYear()}년 ${endDateObj.getMonth() + 1}월`;
-                return { ...exp, paidMonths, remainingBalance, progressPercent: (paidMonths / exp.months) * 100, endDateStr, endMonths };
-            }).sort((a,b) => {
-                if (sortMode === 'balance') return b.remainingBalance - a.remainingBalance;
-                else return a.endMonths - b.endMonths;
-            });
-
-            const activeTotalBalance = activeInstallments.reduce((acc, exp) => acc + Math.max(0, exp.remainingBalance), 0);
-
-            const getMonthStats = (year, month) => {
-                let lumpSum = 0;
-                let installment = 0;
-                const categoryStats = {};
-                categories.forEach(cat => categoryStats[cat] = 0);
-                const cardStats = {};
-
-                expenses.forEach(exp => {
-                    const billingMonth = getBillingMonth(exp.date);
-                    const targetMonths = year * 12 + month;
-                    let allocated = 0;
-                    
-                    if (!exp.isInstallment && billingMonth === targetMonths) {
-                        allocated = exp.amount;
-                        lumpSum += exp.amount;
-                    } else if (exp.isInstallment) {
-                        if (targetMonths >= billingMonth && targetMonths < billingMonth + exp.months) {
-                            allocated = exp.monthlyAmount;
-                            installment += exp.monthlyAmount;
-                        }
-                    }
-                    
-                    if (allocated > 0) {
-                        const cat = categoryStats[exp.category] !== undefined ? exp.category : '기타';
-                        if (categoryStats[cat] === undefined) categoryStats[cat] = 0;
-                        categoryStats[cat] += allocated;
-
-                        const c = exp.card || '기타';
-                        if (!cardStats[c]) cardStats[c] = 0;
-                        cardStats[c] += allocated;
-                    }
-                });
-
-                return { lumpSum, installment, total: lumpSum + installment, categoryStats, cardStats };
-            };
-
-            const currentStats = getMonthStats(currentYear, currentMonth);
-            const nextStats = getMonthStats(nextYearNum, nextMonthNum);
-
-            const total = currentStats.total;
-            const lumpSumRatio = total > 0 ? (currentStats.lumpSum / total) * 100 : 0;
-            const installmentRatio = total > 0 ? (currentStats.installment / total) * 100 : 0;
-
-            const categoryItems = Object.entries(currentStats.categoryStats)
-                .filter(([_, value]) => value > 0)
-                .sort((a, b) => b[1] - a[1]);
-
-            const cardItems = Object.entries(currentStats.cardStats)
-                .sort((a, b) => b[1] - a[1]);
-
-            const CATEGORY_STYLES = ['#FF6B00', '#FF8C33', '#FFAE66', '#222222', '#555555', '#888888', '#bbbbbb', '#FFC899', '#FFE6D0', '#E5E5E7'];
-            const CAT_COLORS = {};
-            categories.forEach((cat, idx) => {
-                CAT_COLORS[cat] = CATEGORY_STYLES[idx % CATEGORY_STYLES.length];
-            });
-
-            const totalCategoryAmount = Math.max(total, 1);
-            let currentRotation = -90; 
-
-            return (
-                <div className="min-h-screen pb-32 bg-surface">
-                    <TopAppBar title="My Square" />
-                    <main className="pt-24 px-6 max-w-md mx-auto space-y-12">
-                        <section className="space-y-2">
-                            <p className="text-on-surface-variant font-semibold text-xs uppercase tracking-[0.15em]">이번 달 예정 지출</p>
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-primary font-bold text-2xl self-start mt-2">₩</span>
-                                <h1 className="text-primary font-extrabold text-5xl tracking-tighter">{formatCurrency(currentStats.total)}</h1>
-                            </div>
-                            <div className="pt-8 space-y-1">
-                                <p className="text-on-surface-variant font-semibold text-xs uppercase tracking-[0.15em]">다음 달 예상 지출</p>
-                                <p className="text-primary/60 font-bold text-3xl tracking-tight">₩{formatCurrency(nextStats.total)}</p>
-                            </div>
-                        </section>
-
-                        <section className="space-y-6">
-                            <div className="flex justify-between items-center">
-                                <h2 className="text-on-surface font-extrabold text-xl">카테고리별 지출</h2>
-                                <div className="bg-surface-container-high px-3 py-1 rounded-full flex items-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-primary"></span>
-                                    <span className="text-[10px] font-bold text-on-surface-variant tracking-wider uppercase">{currentMonth + 1}월 지출 분석</span>
-                                </div>
-                            </div>
-                            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-outline-variant flex flex-col items-center">
-                                <div className="relative w-48 h-48 mb-8">
-                                    <svg className="w-full h-full transform" viewBox="0 0 100 100">
-                                        <circle cx="50" cy="50" fill="transparent" r="40" stroke="#f4f4f6" strokeWidth="12"></circle>
-                                        {categoryItems.map(([cat, val]) => {
-                                            const ratio = val / totalCategoryAmount;
-                                            const circumference = 251.327;
-                                            const dashoffset = circumference - (circumference * ratio) + 0.1;
-                                            const rotation = currentRotation;
-                                            currentRotation += (ratio * 360);
-                                            return (
-                                                <circle 
-                                                    key={cat}
-                                                    className="donut-segment" 
-                                                    cx="50" cy="50" fill="transparent" r="40" 
-                                                    stroke={CAT_COLORS[cat] || '#000'} 
-                                                    strokeDasharray={251.327} 
-                                                    strokeDashoffset={dashoffset} 
-                                                    strokeWidth="12" 
-                                                    style={{transformOrigin: 'center', transform: `rotate(${rotation}deg)`}}>
-                                                </circle>
-                                            );
-                                        })}
-                                    </svg>
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                        <span className="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">총액</span>
-                                        <span className="text-on-surface font-extrabold text-2xl">₩{(currentStats.total / 1000).toFixed(0)}k</span>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-x-8 gap-y-4 w-full">
-                                    {categoryItems.map(([cat, val]) => (
-                                        <div key={cat} className="flex items-center gap-2">
-                                            <div className="w-3 h-3 rounded-full" style={{backgroundColor: CAT_COLORS[cat] || '#767683'}}></div>
-                                            <div className="flex flex-col">
-                                                <span className="text-[11px] font-medium text-on-surface-variant">{cat}</span>
-                                                <span className="text-sm font-bold">₩{formatCurrency(val)}</span>
-                                            </div>
-                                        </div>
-                                    ))}
-                                    {categoryItems.length === 0 && (
-                                        <div className="col-span-2 text-center text-sm text-on-surface-variant py-4">이번 달 지출이 없습니다.</div>
-                                    )}
-                                </div>
-                            </div>
-                        </section>
-
-                        <section className="mb-12 pt-8 border-t border-outline-variant/10">
-                            <span className="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant font-semibold">남은 할부 목록</span>
-                            <div className="flex items-baseline gap-2 mt-2">
-                                <span className="font-headline text-4xl font-extrabold text-primary">₩{formatCurrency(activeTotalBalance)}</span>
-                            </div>
-                            <p className="font-label text-sm text-on-surface-variant mt-1">총 {activeInstallments.length}건의 활성 할부 항목이 있습니다</p>
-                        </section>
-                        <div className="flex items-center justify-between mb-8 p-1 bg-surface-container-low rounded-full">
-                            <button onClick={() => setSortMode('balance')} className={`flex-1 py-2 px-4 rounded-full text-xs transition-all flex items-center justify-center gap-2 ${sortMode === 'balance' ? 'bg-surface-container-lowest shadow-sm text-primary font-bold' : 'text-on-surface-variant font-medium'}`}>
-                                {sortMode === 'balance' && <span className="material-symbols-outlined text-sm">sort</span>}
-                                잔액 순
-                            </button>
-                            <button onClick={() => setSortMode('endDate')} className={`flex-1 py-2 px-4 rounded-full text-xs transition-all flex items-center justify-center gap-2 ${sortMode === 'endDate' ? 'bg-surface-container-lowest shadow-sm text-primary font-bold' : 'text-on-surface-variant font-medium'}`}>
-                                {sortMode === 'endDate' && <span className="material-symbols-outlined text-sm">sort</span>}
-                                종료일 순
-                            </button>
-                        </div>
-                        <div className="space-y-6">
-                            {activeInstallments.map(item => {
-                                const expDate = new Date(item.date);
-                                const isWarning = item.progressPercent > 80;
-                                return (
-                                    <div key={item.id} className="bg-white p-6 rounded-[1.5rem] border border-outline shadow-sm hover:border-primary/20 transition-colors">
-                                        <div className="flex justify-between items-start mb-4">
-                                            <div>
-                                                <h3 className="font-headline font-bold text-base text-on-surface">{item.title}</h3>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                    <span className="px-2 py-0.5 bg-primary/10 rounded text-[9px] font-bold text-primary">{item.card}</span>
-                                                    <p className="font-label text-xs text-on-surface-variant">{item.category} • {item.endDateStr} 종료</p>
-                                                </div>
-                                            </div>
-                                            <div className="text-right">
-                                                <span className="font-headline font-bold text-primary text-base block">₩{formatCurrency(Math.max(0, item.remainingBalance))}</span>
-                                                <span className="font-label text-[10px] text-on-surface-variant font-medium">월 ₩{formatCurrency(item.monthlyAmount)}</span>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <div className="flex justify-between items-end">
-                                                <span className="font-label text-[10px] font-bold text-secondary uppercase tracking-tighter">{item.months}개월 중 {item.paidMonths}회차 납부</span>
-                                                <span className="font-label text-[10px] text-on-surface-variant font-medium">{Math.floor(item.progressPercent)}% 완료</span>
-                                            </div>
-                                            <div className="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-                                                <div className="h-full bg-primary rounded-full transition-all duration-1000" style={{width: `${item.progressPercent}%`}}></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                            {activeInstallments.length === 0 && (
-                                <div className="text-center text-on-surface-variant py-10">활성 할부 항목이 없습니다.</div>
-                            )}
-                        </div>
-                    </main>
-                    <BottomNavBar />
-                </div>
-            )
-        };
-
-        // Screen 1: Monthly Timeline
-        const TimelinePage = () => {
-            const { expenses, updateExpense, deleteExpense, cards, categories } = useContext(DataContext);
-            const [editingExpId, setEditingExpId] = useState(null);
-            const [editForm, setEditForm] = useState(null);
-
-            const handleEditClick = (item) => {
-                setEditingExpId(item.id);
-                setEditForm({...item});
-            };
-
-            const handleEditSave = () => {
-                updateExpense(editForm.id, editForm);
-                setEditingExpId(null);
-                setEditForm(null);
-            };
-
-            const now = new Date();
-            const currentYear = now.getFullYear();
-            const currentMonth = now.getMonth();
-            const currentMonths = currentYear * 12 + currentMonth;
-
-            const getTermBadgeColorClass = (term) => {
-                if (term === 0) return "bg-secondary-container text-on-secondary-container border border-outline";
-                const colors = [
-                    "bg-orange-50 text-orange-700 border border-orange-100",
-                    "bg-emerald-50 text-emerald-700 border border-emerald-100",
-                    "bg-indigo-50 text-indigo-700 border border-indigo-100",
-                    "bg-purple-50 text-purple-700 border border-purple-100",
-                    "bg-rose-50 text-rose-700 border border-rose-100",
-                    "bg-sky-50 text-sky-700 border border-sky-100",
-                    "bg-amber-50 text-amber-700 border border-amber-100",
-                ];
-                const idx = (term - 1) % colors.length;
-                return colors[idx] || colors[0];
-            };
-
-            const monthlyItems = expenses.flatMap(exp => {
-                const billingMonth = getBillingMonth(exp.date);
-                const purchaseDate = new Date(exp.date);
-                const purchaseMonth = purchaseDate.getFullYear() * 12 + purchaseDate.getMonth();
-
-                if (!exp.isInstallment) {
-                    if (purchaseMonth === currentMonths) {
-                        return [{...exp, currentTerm: 0}];
-                    }
-                } else {
-                    if (currentMonths === purchaseMonth && purchaseMonth < billingMonth) {
-                        return [{...exp, currentTerm: 0, overrideMonthlyAmount: 0}];
-                    }
-                    if (currentMonths >= billingMonth && currentMonths < billingMonth + exp.months) {
-                        return [{...exp, currentTerm: currentMonths - billingMonth + 1}];
-                    }
-                }
-                return [];
-            }).sort((a,b) => new Date(a.date) - new Date(b.date));
-
-            const monthlyTotal = monthlyItems.reduce((acc, curr) => acc + (curr.isInstallment ? (curr.overrideMonthlyAmount !== undefined ? curr.overrideMonthlyAmount : curr.monthlyAmount) : curr.amount), 0);
-
-            const trendData = Array.from({length: 6}, (_, i) => {
-                const targetDate = new Date(currentYear, currentMonth - 5 + i, 1);
-                const tYear = targetDate.getFullYear();
-                const tMonth = targetDate.getMonth();
-                const tMonths = tYear * 12 + tMonth;
-
-                let sum = 0;
-                expenses.forEach(exp => {
-                    const billingMonth = getBillingMonth(exp.date);
-                    if (!exp.isInstallment && billingMonth === tMonths) {
-                        sum += exp.amount;
-                    } else if (exp.isInstallment && tMonths >= billingMonth && tMonths < billingMonth + exp.months) {
-                        sum += exp.monthlyAmount;
-                    }
-                });
-                return sum;
-            });
-            const maxTrend = Math.max(...trendData, 1);
-            const trendPercentages = trendData.map(v => v === 0 ? 0 : (v / maxTrend) * 100);
-            const avgTrend = trendData.reduce((a,b)=>a+b,0) / 6;
-
-            return (
-                <div className="min-h-screen pb-32 bg-surface">
-                    <TopAppBar title={`${currentYear}년 ${currentMonth + 1}월`} />
-                    <main className="flex-grow pt-24 px-6 max-w-md mx-auto w-full">
-                        <section className="mb-8">
-                            <p className="text-on-surface-variant font-semibold text-xs uppercase tracking-[0.2em] mb-2">총 월간 지출</p>
-                            <div className="flex items-start">
-                                <span className="font-bold text-2xl mt-1 mr-1 text-primary">₩</span>
-                                <span className="font-extrabold text-6xl tracking-tighter text-primary">{formatCurrency(monthlyTotal)}</span>
-                            </div>
-                        </section>
-                        <section className="mb-12">
-                            <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-on-surface-variant font-bold text-[10px] uppercase tracking-[0.2em]">최근 6개월 소비 트렌드</h3>
-                                <span className="text-[10px] text-on-surface-variant font-medium">평균 ₩{formatCurrency(Math.floor(avgTrend))}/월</span>
-                            </div>
-                            <div className="h-32 flex items-end justify-between gap-3 px-2">
-                                {trendPercentages.map((h, i) => {
-                                    const m = new Date(currentYear, currentMonth - 5 + i, 1).getMonth() + 1;
-                                    const isCurrent = i === 5;
-                                    return (
-                                        <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
-                                            <div className="w-full bg-surface-container-high rounded-full h-28 relative overflow-hidden">
-                                                <div className={`absolute bottom-0 w-full ${isCurrent ? 'bg-primary' : 'bg-secondary'} rounded-t-full transition-all duration-1000`} style={{height: `${h}%`}}></div>
-                                            </div>
-                                            <span className={`text-[9px] font-bold ${isCurrent ? 'text-primary' : 'text-on-surface-variant'} uppercase tracking-tighter`}>{m}월</span>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </section>
-                        <div className="space-y-10">
-                            <div>
-                                <h3 className="text-on-surface-variant font-bold text-[10px] uppercase tracking-[0.2em] mb-6">카드 결제 내역</h3>
-                                <div className="space-y-6">
-                                    {monthlyItems.map(item => (
-                                        <div key={item.id}>
-                                            {editingExpId === item.id ? (
-                                                <div className="bg-surface-container-low p-4 rounded-xl border border-primary/20 space-y-3 shadow-sm animate-in fade-in duration-200">
-                                                    <input value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full px-3 py-2 text-sm rounded-lg bg-surface-container-lowest border-none font-semibold focus:ring-2 focus:ring-primary/20" placeholder="항목명"/>
-                                                    <div className="grid grid-cols-2 gap-2">
-                                                        <div className="relative">
-                                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold text-xs">₩</span>
-                                                            <input type="number" value={editForm.amount} onChange={e => {
-                                                                const val = parseInt(e.target.value) || 0;
-                                                                setEditForm({...editForm, amount: val, monthlyAmount: editForm.isInstallment ? Math.floor(val / editForm.months) : val})
-                                                            }} className="w-full pl-7 pr-3 py-2 text-sm rounded-lg bg-surface-container-lowest border-none font-bold focus:ring-2 focus:ring-primary/20" />
-                                                        </div>
-                                                        <input type="date" value={editForm.date} onChange={e => setEditForm({...editForm, date: e.target.value})} className="w-full px-3 py-2 text-[11px] sm:text-sm rounded-lg bg-surface-container-lowest border-none focus:ring-2 focus:ring-primary/20"/>
-                                                    </div>
-                                                    <div className="grid grid-cols-2 gap-2">
-                                                        <select value={editForm.card} onChange={e => setEditForm({...editForm, card: e.target.value})} className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-surface-container-lowest border-none focus:ring-2 focus:ring-primary/20">
-                                                            {cards.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
-                                                        </select>
-                                                        <select value={editForm.category} onChange={e => setEditForm({...editForm, category: e.target.value})} className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-surface-container-lowest border-none focus:ring-2 focus:ring-primary/20">
-                                                            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-                                                        </select>
-                                                    </div>
-                                                    <div className="flex justify-between items-center pt-2 border-t border-outline-variant/10">
-                                                        <button onClick={() => { deleteExpense(item.id); setEditingExpId(null); }} className="text-red-500 text-xs font-bold px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors flex items-center gap-1"><span className="material-symbols-outlined text-[14px]">delete</span>삭제</button>
-                                                        <div className="flex gap-2">
-                                                            <button onClick={() => setEditingExpId(null)} className="text-on-surface-variant text-xs font-bold px-3 py-1.5 bg-surface-container hover:bg-surface-container-high rounded-lg transition-colors">취소</button>
-                                                            <button onClick={handleEditSave} className="text-on-primary text-xs font-bold px-4 py-1.5 bg-primary hover:opacity-90 rounded-lg transition-colors">저장</button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="flex items-center justify-between cursor-pointer group p-2 -mx-2 rounded-xl hover:bg-surface-container-high transition-colors" onClick={() => handleEditClick(item)}>
-                                                    <div className="flex items-center gap-4">
-                                                        <div className="w-12 h-12 rounded-full bg-surface-container-low border border-outline flex items-center justify-center">
-                                                            <span className="material-symbols-outlined text-secondary">
-                                                                {item.category === '식비' ? 'restaurant' : item.category === '전자제품' ? 'laptop_mac' : item.category === '가구' ? 'chair' : 'receipt_long'}
-                                                            </span>
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-semibold text-on-surface text-sm">{item.title}</p>
-                                                            <div className="flex items-center gap-2 mt-0.5">
-                                                                {item.isInstallment && item.currentTerm > 0 ? (
-                                                                    <span className={`px-2 py-0.5 text-[9px] font-bold rounded-full uppercase tracking-tighter ${getTermBadgeColorClass(item.currentTerm)}`}>할부 {item.currentTerm}/{item.months}회차</span>
-                                                                ) : item.isInstallment && item.currentTerm === 0 ? (
-                                                                    <span className={`px-2 py-0.5 text-[9px] font-bold rounded-full uppercase tracking-tighter ${getTermBadgeColorClass(0)}`}>할부 대기 (월 ₩{formatCurrency(item.monthlyAmount)})</span>
-                                                                ) : (
-                                                                    <span className="text-on-surface-variant text-[11px]">{item.category}</span>
-                                                                )}
-                                                                <span className="text-[10px] text-on-surface-variant font-medium">• {item.card}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="text-right">
-                                                            <p className="font-bold text-primary text-base">₩{formatCurrency(item.isInstallment ? (item.overrideMonthlyAmount !== undefined ? item.overrideMonthlyAmount : item.monthlyAmount) : item.amount)}</p>
-                                                            <p className="text-[10px] text-on-surface-variant font-medium">총 ₩{formatCurrency(item.amount)}</p>
-                                                        </div>
-                                                        <span className="material-symbols-outlined text-outline-variant opacity-0 group-hover:opacity-100 transition-opacity text-[16px]">edit</span>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
-                                    {monthlyItems.length === 0 && (
-                                        <div className="text-center text-sm text-on-surface-variant">결제 내역이 없습니다.</div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </main>
-                    <BottomNavBar />
-                </div>
-            );
-        };
-
-        // Screen 2: Installment Archive
-        const ArchivePage = () => {
-            const { expenses, cards, setCards, categories, setCategories, user, handleLogout, handleKakaoLogin, isLoading } = useContext(DataContext);
-            const [isAddingCard, setIsAddingCard] = useState(false);
-            const [newCardName, setNewCardName] = useState('');
-            const [newCardNickname, setNewCardNickname] = useState('');
-            const [editingCardId, setEditingCardId] = useState(null);
-            const [editCardNickname, setEditCardNickname] = useState('');
-            const [isAddingCategory, setIsAddingCategory] = useState(false);
-            const [newCategory, setNewCategory] = useState('');
-
-            return (
-                <div className="min-h-screen pb-32 bg-surface">
-                    <TopAppBar title="My Square" />
-                    <main className="pt-24 px-6 max-w-md mx-auto min-h-screen">
-                        {/* Auth Section */}
-                        <section className="mb-8 p-6 bg-surface-container-low rounded-[2rem] border border-outline-variant/10 shadow-sm">
-                            {isLoading ? (
-                                <div className="flex justify-center py-2">
-                                    <span className="text-xs text-on-surface-variant font-semibold animate-pulse">사용자 정보 확인 중...</span>
-                                </div>
-                            ) : user ? (
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-sm">
-                                            {(user.user_metadata && user.user_metadata.name) ? user.user_metadata.name.charAt(0) : (user.email ? user.email.charAt(0) : 'U')}
-                                        </div>
-                                        <div>
-                                            <p className="font-bold text-sm text-on-surface">{(user.user_metadata && user.user_metadata.name) ? user.user_metadata.name : (user.email || '사용자')}</p>
-                                            <p className="text-[10px] text-green-600 dark:text-green-400 font-bold flex items-center gap-1 mt-0.5">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                                                클라우드 동기화 중
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <button onClick={handleLogout} className="text-xs font-bold text-on-surface-variant bg-surface-container-high px-3 py-1.5 rounded-full hover:bg-surface-container-highest transition-colors">
-                                        로그아웃
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="space-y-4">
-                                    <div className="space-y-1">
-                                        <h3 className="font-bold text-sm text-on-surface">클라우드 동기화</h3>
-                                        <p className="text-xs text-on-surface-variant leading-relaxed">카카오톡으로 로그인하고 내 데이터를 안전하게 클라우드에 백업하세요. 다른 기기에서도 이어서 사용할 수 있습니다.</p>
-                                    </div>
-                                    <button onClick={handleKakaoLogin} className="w-full py-3.5 bg-[#FEE500] hover:bg-[#FEE500]/90 text-[#191919] font-bold rounded-full text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]">
-                                        <span className="material-symbols-outlined text-[16px]">chat_bubble</span>
-                                        카카오톡으로 로그인
-                                    </button>
-                                </div>
-                            )}
-                        </section>
-
-                        <section className="mb-12">
-                            <div className="flex justify-between items-center mb-4">
-                                <h2 className="text-on-surface font-extrabold text-xl">보유 중인 카드</h2>
-                                <button onClick={() => setIsAddingCard(true)} className="text-primary font-bold text-xs bg-surface-container-high px-3 py-1 rounded-full hover:bg-surface-container-highest transition-colors">+ 추가</button>
-                            </div>
-                            
-                            <div className="space-y-3">
-                                {cards.map(c => (
-                                    <div key={c.id} className="bg-surface-container-lowest p-4 rounded-xl flex justify-between items-center border border-outline-variant/10 shadow-sm">
-                                        <div className="flex items-center gap-3">
-                                            <div className="bg-primary/10 p-2 rounded-full">
-                                                <span className="material-symbols-outlined text-primary text-sm block">credit_card</span>
-                                            </div>
-                                            {editingCardId === c.id ? (
-                                                <div className="flex flex-col gap-1">
-                                                    <span className="font-semibold text-sm text-on-surface">{c.name}</span>
-                                                    <input 
-                                                        className="bg-surface-container text-xs px-2 py-1 rounded border-none focus:ring-2 focus:ring-primary/30 w-full max-w-[120px]"
-                                                        value={editCardNickname}
-                                                        placeholder="닉네임 (예: 생활비)"
-                                                        onChange={(e) => setEditCardNickname(e.target.value)}
-                                                        autoFocus
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === 'Enter') {
-                                                                setCards(cards.map(card => card.id === c.id ? {...card, nickname: editCardNickname} : card));
-                                                                setEditingCardId(null);
-                                                            }
-                                                        }}
-                                                    />
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col">
-                                                    <span className="font-semibold text-sm text-on-surface">{c.name}</span>
-                                                    {c.nickname && <span className="text-[10px] text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded w-fit mt-0.5 font-bold">{c.nickname}</span>}
-                                                </div>
-                                            )}
-                                        </div>
-                                        {editingCardId === c.id ? (
-                                            <div className="flex gap-2">
-                                                <button onClick={() => {
-                                                    setCards(cards.map(card => card.id === c.id ? {...card, nickname: editCardNickname} : card));
-                                                    setEditingCardId(null);
-                                                }} className="text-primary font-bold text-xs bg-primary/10 px-2 py-1.5 rounded hover:bg-primary/20">저장</button>
-                                                <button onClick={() => setEditingCardId(null)} className="text-on-surface-variant font-bold text-xs bg-surface-container px-2 py-1.5 rounded hover:bg-surface-container-high">취소</button>
-                                            </div>
-                                        ) : (
-                                            <div className="flex items-center gap-1">
-                                                <button onClick={() => { setEditingCardId(c.id); setEditCardNickname(c.nickname || ''); }} className="material-symbols-outlined text-on-surface-variant text-[16px] p-1.5 rounded-full hover:bg-surface-container hover:text-primary transition-all">edit</button>
-                                                <button onClick={() => { setCards(cards.filter(card => card.id !== c.id)) }} className="material-symbols-outlined text-on-surface-variant text-[16px] p-1.5 rounded-full hover:bg-surface-container hover:text-red-500 transition-all">delete</button>
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                                
-                                {isAddingCard && (
-                                    <div className="bg-surface-container-lowest p-4 rounded-xl border border-primary/20 shadow-sm space-y-3">
-                                        <div className="space-y-2">
-                                            <input value={newCardName} onChange={e => setNewCardName(e.target.value)} placeholder="카드명 (예: 삼성 탭탭)" className="w-full text-sm px-3 py-2 rounded-lg bg-surface-container border-none focus:ring-2 focus:ring-primary/20" autoFocus />
-                                            <input value={newCardNickname} onChange={e => setNewCardNickname(e.target.value)} placeholder="닉네임 (선택 사항)" className="w-full text-sm px-3 py-2 rounded-lg bg-surface-container border-none focus:ring-2 focus:ring-primary/20" onKeyDown={e => { if(e.key === 'Enter') { if (!newCardName) return; setCards([...cards, { id: 'c'+Date.now(), name: newCardName, nickname: newCardNickname }]); setNewCardName(''); setNewCardNickname(''); setIsAddingCard(false); } }} />
-                                        </div>
-                                        <div className="flex gap-2 justify-end pt-1">
-                                            <button onClick={() => setIsAddingCard(false)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-on-surface-variant bg-surface-container hover:bg-surface-container-high transition-colors">취소</button>
-                                            <button onClick={() => {
-                                                if (!newCardName) return;
-                                                setCards([...cards, { id: 'c'+Date.now(), name: newCardName, nickname: newCardNickname }]);
-                                                setNewCardName(''); setNewCardNickname(''); setIsAddingCard(false);
-                                            }} className="px-3 py-1.5 rounded-lg text-xs font-bold text-on-primary bg-primary hover:opacity-90 transition-colors">등록하기</button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </section>
-
-                        <section className="mb-12 pt-8 border-t border-outline-variant/10">
-                            <div className="flex justify-between items-center mb-4">
-                                <h2 className="text-on-surface font-extrabold text-xl">카테고리 관리</h2>
-                                <button onClick={() => setIsAddingCategory(true)} className="text-primary font-bold text-xs bg-surface-container-high px-3 py-1 rounded-full hover:bg-surface-container-highest transition-colors">+ 추가</button>
-                            </div>
-                            
-                            <div className="flex flex-wrap gap-2">
-                                {categories.map((cat, idx) => (
-                                    <div key={idx} className="flex items-center gap-1 bg-surface-container-lowest px-3 py-1.5 rounded-full border border-outline-variant/20 shadow-sm transition-all hover:bg-surface-container-high">
-                                        <span className="text-sm text-on-surface font-semibold">{cat}</span>
-                                        <button onClick={() => setCategories(categories.filter(c => c !== cat))} className="material-symbols-outlined text-on-surface-variant text-[16px] hover:text-red-500 rounded-full transition-colors ml-1 leading-none p-0.5">close</button>
-                                    </div>
-                                ))}
-                            </div>
-                            {isAddingCategory && (
-                                <div className="mt-4 bg-surface-container-lowest p-4 rounded-xl border border-primary/20 shadow-sm space-y-3 animate-in fade-in duration-200">
-                                    <input value={newCategory} onChange={e => setNewCategory(e.target.value)} placeholder="새 카테고리명 (예: 의료비)" className="w-full text-sm px-3 py-2 rounded-lg bg-surface-container border-none focus:ring-2 focus:ring-primary/20" autoFocus onKeyDown={e => { if(e.key === 'Enter') { if(!newCategory.trim() || categories.includes(newCategory.trim())) return; setCategories([...categories, newCategory.trim()]); setNewCategory(''); setIsAddingCategory(false); } }} />
-                                    <div className="flex gap-2 justify-end pt-1">
-                                        <button onClick={() => setIsAddingCategory(false)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-on-surface-variant bg-surface-container hover:bg-surface-container-high transition-colors">취소</button>
-                                        <button onClick={() => { if(!newCategory.trim() || categories.includes(newCategory.trim())) return; setCategories([...categories, newCategory.trim()]); setNewCategory(''); setIsAddingCategory(false); }} className="px-3 py-1.5 rounded-lg text-xs font-bold text-on-primary bg-primary hover:opacity-90 transition-colors">등록하기</button>
-                                    </div>
-                                </div>
-                            )}
-                        </section>
-
-
-                    </main>
-                    <BottomNavBar />
-                </div>
-            );
-        };
-
-        // Screen 4: Add Expense
-        const AddExpensePage = () => {
-            const { addExpense, cards, categories } = useContext(DataContext);
-            const [amountStr, setAmountStr] = useState("");
-            const [title, setTitle] = useState("");
-            const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-            const [card, setCard] = useState(cards.length > 0 ? cards[0].name : "");
-            const [category, setCategory] = useState(categories.length > 0 ? categories[0] : "식비");
-            const [isInstallment, setIsInstallment] = useState(true);
-            const [months, setMonths] = useState(3);
+            const { expenses, cards, budgetSettings, budgetLogs } = useContext(DataContext);
             const navigate = useNavigate();
+            const location = useLocation();
+            const track = React.useRef(null);
+            const [index, setIndex] = useState(0);
+            const [notice, setNotice] = useState(location.state && location.state.notice);
+            const [editing, setEditing] = useState(null);
 
-            const handleDigit = (digit) => {
-                if (digit === "00" && (!amountStr || amountStr === "0")) return;
-                setAmountStr(prev => {
-                    let raw = prev.replace(/,/g, '');
-                    if (raw === "0") raw = "";
-                    const nextRaw = raw + digit;
-                    if (nextRaw.length > 10) return prev;
-                    return formatCurrency(parseInt(nextRaw));
-                });
+            useEffect(() => {
+                if (!notice) return;
+                const t = setTimeout(() => setNotice(null), 4000);
+                return () => clearTimeout(t);
+            }, [notice]);
+
+            const now = new Date();
+            const month = thisMonthIndex();
+            const budget = getBudgetStatus(budgetSettings, budgetLogs);
+            const installments = getActiveInstallments(expenses);
+
+            // 삭제한 카드로 기록된 지출도 합계에서 빠져 보이지 않도록 함께 보여준다
+            const known = cards.map(c => c.name);
+            const lost = expenses
+                .filter(e => known.indexOf(e.card) < 0 && (getBilledAmount(e, month) > 0 || installments.some(i => i.id === e.id)))
+                .map(e => e.card)
+                .filter((name, i, all) => all.indexOf(name) === i)
+                .map(name => ({ id: 'lost_' + name, name: name || '카드 없음', key: name, nickname: '목록에 없는 카드', lost: true }));
+            const slides = [...cards.map(c => ({ ...c, key: c.name })), ...lost];
+            const current = Math.min(index, Math.max(0, slides.length - 1));
+            const card = slides[current];
+
+            const cardExpenses = card ? expenses.filter(e => e.card === card.key) : [];
+            const cardInstallments = card ? installments.filter(e => e.card === card.key) : [];
+            const due = card ? getDueInfo(card.dueDay) : null;
+
+            const onScroll = () => {
+                const el = track.current;
+                if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth));
             };
+            const goTo = (i) => track.current.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
 
-            const handleBackspace = () => {
-                setAmountStr(prev => {
-                    let raw = prev.replace(/,/g, '');
-                    if (raw.length <= 1) return "";
-                    return formatCurrency(parseInt(raw.slice(0, -1)));
-                });
-            };
+            return (
+                <Page title={(now.getMonth() + 1) + '월 ' + now.getDate() + '일'}>
+                    <main className="px-5 pt-1 flex flex-col gap-4">
+                        {notice && <p role="status" className="rounded-[14px] bg-primary-container text-primary-deep px-4 py-3 text-[15px] leading-[22px] font-semibold">{notice}</p>}
 
-            const handleSubmit = () => {
-                const amount = parseInt(amountStr.replace(/,/g, '')) || 0;
-                if (amount <= 0 || !title) return; // Basic validation
-                
-                addExpense({
-                    id: Date.now().toString(),
-                    title,
+                        <button onClick={() => navigate('/asset', { state: { tab: 'budget' } })} className="bg-surface rounded-[20px] px-[18px] py-3.5 flex items-center justify-between gap-3 text-left">
+                            <span>
+                                <span className="block text-[15px] leading-[22px] font-semibold">오늘 쓸 수 있는 돈</span>
+                                <span className="block text-[13px] leading-[18px] text-on-surface-variant">{budget.remaining >= 0 ? '생활비 ' + formatCurrency(budget.remaining) + '원 · ' + budget.daysLeft + '일 남음' : '한도보다 ' + formatCurrency(-budget.remaining) + '원 더 썼어요'}</span>
+                            </span>
+                            <Won value={budget.daily} className="leading-[38px] whitespace-nowrap" style={fitAmount(budget.daily, 32, 68)} />
+                        </button>
+
+                        {!card ? (
+                            <Box className="px-[18px] pt-2 pb-[18px]">
+                                <Empty>카드를 등록하면 카드값을 볼 수 있어요.</Empty>
+                                <button onClick={() => setEditing({ type: 'card' })} className="w-full h-14 rounded-2xl bg-primary text-on-primary text-[17px] font-bold">카드 추가</button>
+                            </Box>
+                        ) : (
+                            <div className="flex flex-col gap-4">
+                                <div>
+                                    <div ref={track} onScroll={onScroll} className="no-scrollbar -mx-5 flex overflow-x-auto snap-x snap-mandatory">
+                                        {slides.map(c => (
+                                            <div key={c.id} className="w-full shrink-0 snap-center px-5"><CardArt card={c} color={getCardColor(cards, c.name)} /></div>
+                                        ))}
+                                    </div>
+                                    {slides.length > 1 && (
+                                        <div className="-mb-3 flex justify-center">
+                                            {slides.map((c, i) => (
+                                                <button key={c.id} aria-label={c.name + ' 보기'} aria-current={i === current ? 'true' : undefined} onClick={() => goTo(i)} className="h-7 px-[3px] flex items-center">
+                                                    <span className={`h-1.5 rounded-full transition-all ${i === current ? 'w-[18px] bg-on-surface' : 'w-1.5 bg-dot'}`}></span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <div className="flex flex-col gap-2.5 min-w-0">
+                                        <Box className="px-4 py-3.5">
+                                            <p className="text-sm leading-5 text-on-surface-variant">이번 달 청구액</p>
+                                            <p className="leading-8 font-bold tabular-nums whitespace-nowrap" style={fitAmount(sumBilled(cardExpenses, month), 24)}>{formatCurrency(sumBilled(cardExpenses, month))}원</p>
+                                        </Box>
+                                        <Box className="px-4 py-3.5">
+                                            <p className="text-sm leading-5 text-on-surface-variant mb-2.5">최근 6개월</p>
+                                            <div className="h-11 flex flex-col justify-end"><MonthBars data={lastSixMonths(cardExpenses, month)} height={44} /></div>
+                                        </Box>
+                                    </div>
+                                    <Box className="px-4 py-3.5 flex flex-col min-w-0">
+                                        <p className="text-sm leading-5 text-on-surface-variant">결제일</p>
+                                        {due ? (
+                                            <div>
+                                                <p className="text-2xl leading-8 font-bold whitespace-nowrap">{due.label}</p>
+                                                <p className="text-sm leading-5 text-on-surface-variant">{due.note}</p>
+                                            </div>
+                                        ) : card.lost ? (
+                                            <p className="mt-1 text-sm leading-5 text-on-surface-variant">등록된 카드가 아니에요</p>
+                                        ) : (
+                                            <button onClick={() => setEditing({ type: 'card', item: card })} className="h-11 text-left text-base font-semibold text-primary-deep">결제일 입력하기</button>
+                                        )}
+                                        <button onClick={() => navigate('/timeline')} className="mt-auto pt-3 border-t border-outline text-left">
+                                            <span className="block text-sm leading-5 text-on-surface-variant">전체 카드 합계</span>
+                                            <span className="block leading-[26px] font-bold tabular-nums whitespace-nowrap" style={fitAmount(sumBilled(expenses, month), 18)}>{formatCurrency(sumBilled(expenses, month))}원</span>
+                                        </button>
+                                    </Box>
+                                </div>
+
+                                <section className="flex flex-col gap-2.5">
+                                    <SectionHead title="이 카드의 할부" action={installments.length > 0 && '전체 보기'} onAction={() => navigate('/installments')} />
+                                    <Box className="px-[18px] py-1">
+                                        {cardInstallments.map((item, i) => (
+                                            <Row key={item.id} title={item.title} sub={item.paidMonths + ' / ' + item.months + '회'} value={formatCurrency(item.monthlyAmount) + '원'} last={i === cardInstallments.length - 1} onClick={() => navigate('/add-expense', { state: { id: item.id } })} />
+                                        ))}
+                                        {cardInstallments.length === 0 && <Empty>진행 중인 할부가 없어요.</Empty>}
+                                    </Box>
+                                </section>
+                            </div>
+                        )}
+                    </main>
+                    {editing && <CardSheet card={editing.item} onClose={() => setEditing(null)} />}
+                </Page>
+            );
+        };
+
+        // 남은 할부 전체
+        const InstallmentsPage = () => {
+            const { expenses } = useContext(DataContext);
+            const navigate = useNavigate();
+            const [sortMode, setSortMode] = useState('balance');
+            const items = getActiveInstallments(expenses).sort((a, b) => sortMode === 'balance' ? b.remainingBalance - a.remainingBalance : a.endMonths - b.endMonths);
+            return (
+                <Page>
+                    <BackHeader title="남은 할부" />
+                    <main className="px-5 pt-1 flex flex-col gap-4">
+                        <Box className="p-[18px]">
+                            <p className="text-sm leading-5 text-on-surface-variant">앞으로 낼 돈</p>
+                            <Won value={items.reduce((acc, i) => acc + i.remainingBalance, 0)} className="text-4xl leading-[43px]" />
+                            <p className="text-sm leading-5 text-on-surface-variant">{items.length}건 진행 중</p>
+                        </Box>
+                        <Segment value={sortMode} onChange={setSortMode} options={[{ id: 'balance', label: '많이 남은 순' }, { id: 'endDate', label: '빨리 끝나는 순' }]} />
+                        <Box className="px-[18px] py-2">
+                            {items.map(item => (
+                                <BarRow key={item.id} title={item.title} amount={item.remainingBalance} percent={item.progressPercent}
+                                    sub={item.card + ' · ' + item.paidMonths + ' / ' + item.months + '회 · 월 ' + formatCurrency(item.monthlyAmount) + '원 · ' + item.endDateStr + '까지'}
+                                    onClick={() => navigate('/add-expense', { state: { id: item.id } })} />
+                            ))}
+                            {items.length === 0 && <Empty>진행 중인 할부가 없어요.</Empty>}
+                        </Box>
+                    </main>
+                </Page>
+            );
+        };
+
+        // 내역
+        const TimelinePage = () => {
+            const { expenses, categories } = useContext(DataContext);
+            const navigate = useNavigate();
+            const [month, setMonth] = useState(thisMonthIndex());
+            const [view, setView] = useState('date');
+
+            const total = sumBilled(expenses, month);
+            const previous = sumBilled(expenses, month - 1);
+            const diff = total - previous;
+            const compare = previous === 0 ? null : diff === 0 ? '지난달과 같아요' : '지난달보다 ' + formatCurrency(Math.abs(diff)) + '원 ' + (diff > 0 ? '늘었어요' : '줄었어요');
+
+            const items = expenses.filter(e => getBilledAmount(e, month) > 0);
+            const installments = items.filter(e => e.isInstallment);
+            const groups = {};
+            items.filter(e => !e.isInstallment).forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
+            const days = Object.keys(groups).sort().reverse();
+
+            const byCategory = {};
+            items.forEach(e => {
+                const cat = categories.includes(e.category) ? e.category : '기타';
+                byCategory[cat] = (byCategory[cat] || 0) + getBilledAmount(e, month);
+            });
+            const categoryItems = Object.keys(byCategory).map(name => ({ name, value: byCategory[name] })).sort((a, b) => b.value - a.value);
+
+            const open = (id) => navigate('/add-expense', { state: { id } });
+            const group = (label, list) => (
+                <section key={label} className="flex flex-col gap-2">
+                    <div className="flex justify-between px-1 text-sm leading-5 text-on-surface-variant">
+                        <h2>{label}</h2>
+                        <span className="tabular-nums">{formatCurrency(list.reduce((acc, e) => acc + getBilledAmount(e, month), 0))}원</span>
+                    </div>
+                    <Box className="px-[18px] py-1">
+                        {list.map((e, i) => (
+                            <Row key={e.id} title={e.title} sub={e.card + ' · ' + (e.isInstallment ? '할부 ' + (month - getBillingMonth(e.date) + 1) + ' / ' + e.months + '회' : e.category)} value={formatCurrency(getBilledAmount(e, month)) + '원'} last={i === list.length - 1} onClick={() => open(e.id)} />
+                        ))}
+                    </Box>
+                </section>
+            );
+
+            return (
+                <Page>
+                    <header className="px-3 pt-[18px] pb-1.5 flex items-center justify-center gap-2">
+                        <button aria-label="이전 달" onClick={() => setMonth(month - 1)} className="w-11 h-11 flex items-center justify-center"><Icon name="left" size={22} /></button>
+                        <h1 className="text-xl leading-7 font-bold tabular-nums">{Math.floor(month / 12)}년 {month % 12 + 1}월</h1>
+                        <button aria-label="다음 달" onClick={() => setMonth(month + 1)} className="w-11 h-11 flex items-center justify-center"><Icon name="right" size={22} /></button>
+                    </header>
+                    <main className="px-5 pt-1 flex flex-col gap-4">
+                        <Box className="p-[18px]">
+                            <p className="text-sm leading-5 text-on-surface-variant">{month > thisMonthIndex() ? '예상 카드값' : '카드값 합계'}</p>
+                            <Won value={total} className="text-4xl leading-[43px]" />
+                            {compare && <p className="text-sm leading-5 text-on-surface-variant">{compare}</p>}
+                            <div className="mt-[18px]"><MonthBars data={lastSixMonths(expenses, month)} height={90} labels /></div>
+                        </Box>
+                        <Segment value={view} onChange={setView} options={[{ id: 'date', label: '날짜별' }, { id: 'category', label: '카테고리별' }]} />
+                        {items.length === 0 ? (
+                            <Box><Empty>이 달에 나가는 카드값이 없어요.</Empty></Box>
+                        ) : view === 'category' ? (
+                            <Box className="px-[18px] py-2">
+                                {categoryItems.map(c => <BarRow key={c.name} title={c.name} amount={c.value} percent={c.value / total * 100} />)}
+                            </Box>
+                        ) : (
+                            <div className="flex flex-col gap-4">
+                                {installments.length > 0 && group('할부', installments)}
+                                {days.map(d => group(formatDay(d), groups[d]))}
+                            </div>
+                        )}
+                    </main>
+                </Page>
+            );
+        };
+
+        // 자산
+        const Hero = ({ title, value, sub, left, right, percent, onEdit }) => (
+            <div className="bg-surface rounded-[24px] p-5">
+                <div className="flex items-start justify-between gap-3">
+                    <p className="text-base leading-[22px] font-semibold">{title}</p>
+                    <button aria-label={title + ' 수정'} onClick={onEdit} className="w-11 h-11 -mt-3 -mr-3 shrink-0 flex items-center justify-center text-on-surface-variant"><MoreIcon /></button>
+                </div>
+                <Won value={value} className="block leading-[53px] whitespace-nowrap" style={fitAmount(value, 44, 125)} />
+                <p className="text-[15px] leading-[22px] text-on-surface-variant">{sub}</p>
+                <div className="mt-[18px] flex justify-between gap-3 text-sm leading-5 font-semibold tabular-nums"><span>{left}</span><span>{right}</span></div>
+                <div className="mt-2 h-3.5 rounded-full bg-primary-container overflow-hidden"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: Math.max(0, Math.min(100, percent)) + '%' }}></div></div>
+            </div>
+        );
+
+        const AssetPage = () => {
+            const { assets, savingsGoal, budgetSettings, budgetLogs } = useContext(DataContext);
+            const location = useLocation();
+            const [tab, setTab] = useState(location.state && location.state.tab === 'budget' ? 'budget' : 'saving');
+            const [sheet, setSheet] = useState(null);
+            const close = () => setSheet(null);
+
+            const totalAsset = assets.reduce((acc, a) => acc + a.amount, 0);
+            const target = savingsGoal ? savingsGoal.targetAmount : 0;
+            const percent = target > 0 ? totalAsset / target * 100 : 0;
+            let dDay = '목표 날짜 없음';
+            if (savingsGoal && savingsGoal.targetDate) {
+                const today = new Date();
+                const diff = Math.round((parseDay(savingsGoal.targetDate) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+                dDay = diff > 0 ? diff + '일 남음' : diff === 0 ? '오늘까지' : '목표 날짜 지남';
+            }
+            const budget = getBudgetStatus(budgetSettings, budgetLogs);
+            const fixed = budgetSettings ? budgetSettings.fixedCosts : 0;
+
+            return (
+                <Page title="자산">
+                    <main className="px-5 pt-1 flex flex-col gap-4">
+                        <Segment value={tab} onChange={setTab} options={[{ id: 'saving', label: '모으는 돈' }, { id: 'budget', label: '생활비' }]} />
+                        {tab === 'saving' ? (
+                            <div className="flex flex-col gap-5">
+                                <Hero title={(savingsGoal && savingsGoal.memo) || '저축 목표'} value={totalAsset} sub={target === 0 ? '목표 금액을 정해 보세요' : totalAsset >= target ? '목표를 달성했어요' : '목표까지 ' + formatCurrency(target - totalAsset) + '원'} left={dDay} right={Math.floor(percent) + '%'} percent={percent} onEdit={() => setSheet({ type: 'goal' })} />
+                                <section className="flex flex-col gap-2.5">
+                                    <SectionHead title="보유 자산" action="추가" onAction={() => setSheet({ type: 'asset' })} />
+                                    <Box className="px-[18px] pb-2">
+                                        <div className="flex justify-between items-baseline py-3.5 border-b border-outline">
+                                            <span className="text-[15px] text-on-surface-variant">합계</span>
+                                            <span className="text-[22px] leading-[30px] font-bold tabular-nums">{formatCurrency(totalAsset)}원</span>
+                                        </div>
+                                        {assets.map(a => <BarRow key={a.id} title={a.name} sub={a.memo} amount={a.amount} percent={totalAsset > 0 ? a.amount / totalAsset * 100 : 0} onClick={() => setSheet({ type: 'asset', item: a })} />)}
+                                        {assets.length === 0 && <Empty>적금이나 통장을 추가해 보세요.</Empty>}
+                                    </Box>
+                                </section>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-4">
+                                <Hero title="오늘 쓸 수 있는 돈" value={budget.daily} sub={budget.remaining >= 0 ? '이번 달 생활비 ' + formatCurrency(budget.remaining) + '원 남음' : '한도보다 ' + formatCurrency(-budget.remaining) + '원 더 썼어요'} left={budget.daysLeft + '일 남음'} right={formatCurrency(budget.limit) + '원 중 ' + formatCurrency(budget.spent) + '원 씀'} percent={budget.limit > 0 ? budget.spent / budget.limit * 100 : 0} onEdit={() => setSheet({ type: 'budget' })} />
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    {[['한 달 한도', budget.limit, '고정비 제외'], ['고정비', fixed, (budgetSettings && budgetSettings.fixedCostsMemo) || '메모 없음']].map(t => (
+                                        <Box key={t[0]} className="px-4 py-3.5 min-w-0">
+                                            <p className="text-sm leading-5 text-on-surface-variant">{t[0]}</p>
+                                            <p className="leading-7 font-bold tabular-nums whitespace-nowrap" style={fitAmount(t[1], 20)}>{formatCurrency(t[1])}원</p>
+                                            <p className="text-[13px] leading-[18px] text-on-surface-variant">{t[2]}</p>
+                                        </Box>
+                                    ))}
+                                </div>
+                                <section className="flex flex-col gap-2.5">
+                                    <SectionHead title="이번 달 생활비 내역" action="현금 기록" onAction={() => setSheet({ type: 'log' })} />
+                                    <Box className="px-[18px] py-1">
+                                        {budget.logs.map((l, i) => <Row key={l.id} title={l.title} sub={formatDay(l.date)} value={formatCurrency(l.amount) + '원'} last={i === budget.logs.length - 1} onClick={() => setSheet({ type: 'log', item: l })} />)}
+                                        {budget.logs.length === 0 && <Empty>이번 달에 쓴 생활비가 없어요.</Empty>}
+                                    </Box>
+                                </section>
+                            </div>
+                        )}
+                    </main>
+                    {sheet && sheet.type === 'goal' && <GoalSheet onClose={close} />}
+                    {sheet && sheet.type === 'asset' && <AssetSheet asset={sheet.item} onClose={close} />}
+                    {sheet && sheet.type === 'budget' && <BudgetSheet onClose={close} />}
+                    {sheet && sheet.type === 'log' && <LogSheet log={sheet.item} onClose={close} />}
+                </Page>
+            );
+        };
+
+        // 설정
+        const SettingRow = ({ label, value, last, onClick }) => (
+            <button onClick={onClick} className={`w-full min-h-[58px] flex items-center justify-between gap-3 text-base ${last ? '' : 'border-b border-outline'}`}>
+                <span className="text-on-surface-variant">{label}</span>
+                <span className="flex items-center gap-1.5 font-semibold tabular-nums">{value}<span className="text-on-surface-variant"><Icon name="right" size={16} /></span></span>
+            </button>
+        );
+
+        const ArchivePage = () => {
+            const { cards, categories, budgetSettings, savingsGoal, user, handleLogout, handleKakaoLogin, isLoading } = useContext(DataContext);
+            const [sheet, setSheet] = useState(null);
+            const close = () => setSheet(null);
+            const userName = user ? ((user.user_metadata && user.user_metadata.name) || user.email || '사용자') : '';
+            return (
+                <Page title="설정">
+                    <main className="px-5 pt-1 flex flex-col gap-5">
+                        <Box className="px-[18px] py-4 flex items-center justify-between gap-3">
+                            {isLoading ? (
+                                <p className="h-11 flex items-center text-[15px] text-on-surface-variant">로그인 정보를 확인하고 있어요</p>
+                            ) : (
+                                <div className="min-w-0">
+                                    <p className="text-base leading-[22px] font-semibold truncate">{user ? userName : '다른 기기에서도 보기'}</p>
+                                    <p className="text-[13px] leading-[18px] text-on-surface-variant">{user ? '내역이 자동으로 동기화돼요' : '로그인하면 내역이 동기화돼요'}</p>
+                                </div>
+                            )}
+                            {!isLoading && (user ? (
+                                <button onClick={handleLogout} className="h-11 px-4 shrink-0 rounded-xl bg-background text-sm font-semibold">로그아웃</button>
+                            ) : (
+                                <button onClick={handleKakaoLogin} className="h-11 px-4 shrink-0 rounded-xl bg-[#FEE500] text-[#191600] text-sm font-semibold">카카오 로그인</button>
+                            ))}
+                        </Box>
+
+                        <section className="flex flex-col gap-2.5">
+                            <SectionHead title="보유 카드" />
+                            <Box className="px-[18px] pt-1">
+                                {cards.map((c, i) => (
+                                    <div key={c.id} className={`py-2.5 flex items-center gap-3.5 ${i === cards.length - 1 ? '' : 'border-b border-outline'}`}>
+                                        <CardThumb color={getCardColor(cards, c.name)} />
+                                        <div className="flex-1 min-w-0">
+                                            <p className="flex items-center gap-2 text-base leading-[22px] font-semibold"><span className="truncate">{c.name}</span>{i === 0 && <span className="shrink-0 rounded-md bg-primary-container text-primary-deep px-[7px] py-px text-xs leading-[18px]">기본</span>}</p>
+                                            <p className="text-[13px] leading-[18px] text-on-surface-variant truncate">{(c.dueDay ? '매월 ' + c.dueDay + '일 결제' : '결제일을 입력해 주세요') + (c.nickname ? ' · ' + c.nickname : '')}</p>
+                                        </div>
+                                        <button aria-label={c.name + ' 수정'} onClick={() => setSheet({ type: 'card', item: c })} className="w-11 h-11 -mr-3 flex items-center justify-center text-on-surface-variant"><MoreIcon /></button>
+                                    </div>
+                                ))}
+                                <button onClick={() => setSheet({ type: 'card' })} className={`w-full h-[54px] text-base font-semibold text-primary-deep ${cards.length ? 'border-t border-outline' : ''}`}>카드 추가</button>
+                            </Box>
+                        </section>
+
+                        <section className="flex flex-col gap-2.5">
+                            <SectionHead title="기준 정하기" />
+                            <Box className="px-[18px] py-1">
+                                <SettingRow label="카테고리" value={categories.length + '개'} onClick={() => setSheet({ type: 'category' })} />
+                                <SettingRow label="생활비 한도" value={formatCurrency(budgetSettings ? budgetSettings.monthlyLimit : 500000) + '원'} onClick={() => setSheet({ type: 'budget' })} />
+                                <SettingRow label="고정비" value={formatCurrency(budgetSettings ? budgetSettings.fixedCosts : 0) + '원'} onClick={() => setSheet({ type: 'budget' })} />
+                                <SettingRow label="저축 목표" value={formatCurrency(savingsGoal ? savingsGoal.targetAmount : 0) + '원'} last onClick={() => setSheet({ type: 'goal' })} />
+                            </Box>
+                        </section>
+                    </main>
+                    {sheet && sheet.type === 'card' && <CardSheet card={sheet.item} onClose={close} />}
+                    {sheet && sheet.type === 'category' && <CategorySheet onClose={close} />}
+                    {sheet && sheet.type === 'budget' && <BudgetSheet onClose={close} />}
+                    {sheet && sheet.type === 'goal' && <GoalSheet onClose={close} />}
+                </Page>
+            );
+        };
+
+        // 지출 추가 · 수정
+        const FormRow = ({ label, last, children }) => (
+            <label className={`min-h-[58px] flex items-center justify-between gap-3 text-base ${last ? '' : 'border-b border-outline'}`}>
+                <span className="shrink-0 text-on-surface-variant">{label}</span>
+                {children}
+            </label>
+        );
+        const formControl = 'min-w-0 border-0 bg-transparent py-2 text-right text-base font-semibold focus:ring-0';
+
+        const AddExpensePage = () => {
+            const { expenses, addExpense, updateExpense, deleteExpense, cards, categories, budgetSettings, budgetLogs, setBudgetLogs } = useContext(DataContext);
+            const navigate = useNavigate();
+            const location = useLocation();
+            const editId = location.state && location.state.id;
+            const original = editId ? expenses.find(e => e.id === editId) : null;
+            const linkedLog = original ? budgetLogs.find(l => l.expenseId === original.id) : null;
+
+            const [amountStr, setAmountStr] = useState(original ? toAmountInput(original.amount) : '');
+            const [title, setTitle] = useState(original ? original.title : '');
+            const [date, setDate] = useState(original ? original.date : toDateStr(new Date()));
+            const [card, setCard] = useState(original ? original.card : cards.length > 0 ? cards[0].name : '');
+            const [category, setCategory] = useState(original ? original.category : categories.length > 0 ? categories[0] : '기타');
+            const [months, setMonths] = useState(original && original.isInstallment ? original.months : 1);
+            const [useBudget, setUseBudget] = useState(original ? !!linkedLog : true);
+
+            const amount = toNumber(amountStr);
+            const isInstallment = months > 1;
+            const canSave = amount > 0 && !!title.trim() && !!date;
+            const withCurrent = (list, value) => (value && list.indexOf(value) < 0 ? [value, ...list] : list);
+            const monthOptions = withCurrent([1, 2, 3, 4, 5, 6, 10, 12, 24], months).sort((a, b) => a - b);
+
+            const today = new Date();
+            const picked = parseDay(date);
+            const inThisMonth = !!date && picked.getFullYear() === today.getFullYear() && picked.getMonth() === today.getMonth();
+            const left = getBudgetStatus(budgetSettings, budgetLogs.filter(l => !linkedLog || l.id !== linkedLog.id)).remaining - amount;
+            const budgetNote = !useBudget ? '카드값에만 기록해요' : !inThisMonth ? '쓴 날의 생활비에 기록해요' : left >= 0 ? '이번 달 생활비 ' + formatCurrency(left) + '원 남아요' : '생활비 한도를 ' + formatCurrency(-left) + '원 넘어요';
+
+            const save = (e) => {
+                e.preventDefault();
+                if (!canSave) return;
+                const exp = {
+                    ...(original || {}),
+                    id: original ? original.id : Date.now().toString(),
+                    title: title.trim(),
                     amount,
                     date,
                     card,
                     category,
                     isInstallment,
-                    months: isInstallment ? parseInt(months) : 1,
-                    monthlyAmount: isInstallment ? Math.floor(amount / parseInt(months)) : amount
-                });
-                navigate('/');
+                    months,
+                    monthlyAmount: isInstallment ? Math.floor(amount / months) : amount
+                };
+                if (original) updateExpense(original.id, exp); else addExpense(exp);
+
+                // 생활비 내역은 지출과 연결해 두어 수정·삭제가 함께 반영된다
+                const keepLog = useBudget && !isInstallment;
+                if (keepLog && linkedLog) {
+                    setBudgetLogs(prev => prev.map(l => l.id === linkedLog.id ? { ...l, title: exp.title, amount, date } : l));
+                } else if (keepLog) {
+                    setBudgetLogs(prev => [...prev, { id: 'b_' + Date.now(), date, title: exp.title, amount, expenseId: exp.id }]);
+                } else if (linkedLog) {
+                    setBudgetLogs(prev => prev.filter(l => l.id !== linkedLog.id));
+                }
+
+                if (original) navigate(-1);
+                else navigate('/', { replace: true, state: { notice: (getBillingMonth(date) % 12 + 1) + '월 카드값에 넣었어요' } });
+            };
+            const remove = () => {
+                if (!confirm('이 지출을 삭제할까요?')) return;
+                deleteExpense(original.id);
+                if (linkedLog) setBudgetLogs(prev => prev.filter(l => l.id !== linkedLog.id));
+                navigate(-1);
             };
 
-            const rawAmount = parseInt(amountStr.replace(/,/g, '')) || 0;
-            const expectedMonthly = isInstallment ? Math.floor(rawAmount / months) : rawAmount;
-
             return (
-                <div className="min-h-screen pb-32 bg-surface">
-                    <TopAppBar title="지출 관리" showBack={true} />
-                    <main className="pt-24 px-6 max-w-md mx-auto space-y-8">
-                        <section className="space-y-6">
-                            <div className="text-center">
-                                <p className="text-on-surface-variant font-semibold text-xs mb-1">지출 금액</p>
-                                <div className="flex items-baseline justify-center gap-1">
-                                    <span className="text-primary font-bold text-2xl">₩</span>
-                                    <span className="text-primary font-extrabold text-5xl tracking-tight">{amountStr || "0"}</span>
+                <div className="min-h-screen bg-background">
+                    <form onSubmit={save} className="max-w-md mx-auto min-h-screen flex flex-col">
+                        <header className="px-3 pt-[18px] pb-1.5 flex items-center">
+                            <button type="button" aria-label="닫기" onClick={() => navigate(-1)} className="w-11 h-11 flex items-center justify-center"><Icon name="close" /></button>
+                            <h1 className="flex-1 mr-11 text-center text-lg leading-[26px] font-bold">{original ? '지출 수정' : '지출 추가'}</h1>
+                        </header>
+                        <main className="px-5 flex flex-col gap-3.5">
+                            <div className="px-1 pt-7 pb-5">
+                                <label htmlFor="amount" className="text-[15px] leading-[22px] text-on-surface-variant">얼마를 썼나요?</label>
+                                <div className="mt-1.5 flex items-baseline gap-1 border-b-2 border-primary">
+                                    <input id="amount" inputMode="numeric" autoFocus={!original} autoComplete="off" placeholder="0" value={amountStr} onChange={e => setAmountStr(toAmountInput(e.target.value))} className="w-full min-w-0 border-0 bg-transparent px-0 pt-1 pb-2 text-5xl leading-[58px] font-bold tracking-[-0.035em] tabular-nums placeholder:text-dot focus:ring-0" />
+                                    <span className="text-[26px] font-semibold">원</span>
                                 </div>
                             </div>
-                            <div className="bg-surface-container rounded-3xl p-5 space-y-4">
-                                <div className="space-y-1">
-                                    <label className="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">항목명</label>
-                                    <input 
-                                        className="w-full bg-surface-container-lowest border-none rounded-2xl p-4 font-semibold text-on-surface focus:ring-2 focus:ring-primary/20" 
-                                        placeholder="맥북 프로 14'" 
-                                        type="text"
-                                        value={title}
-                                        onChange={(e) => setTitle(e.target.value)}
-                                    />
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">결제일</label>
-                                        <div className="relative">
-                                            <input 
-                                                className="w-full bg-surface-container-lowest border-none rounded-2xl p-4 font-semibold text-on-surface text-sm" 
-                                                type="date" 
-                                                value={date}
-                                                onChange={(e) => setDate(e.target.value)}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">결제 카드</label>
-                                        <div className="relative">
-                                            <select 
-                                                className="w-full bg-surface-container-lowest border-none rounded-2xl p-4 font-semibold text-on-surface text-sm appearance-none pr-8"
-                                                value={card}
-                                                onChange={(e) => setCard(e.target.value)}
-                                            >
-                                                {cards.map(c => (
-                                                    <option key={c.id} value={c.name}>{c.nickname ? `${c.name} (${c.nickname})` : c.name}</option>
-                                                ))}
-                                            </select>
-                                            <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base pointer-events-none">expand_more</span>
-                                        </div>
-                                    </div>
-                                    <div className="space-y-1 col-span-2">
-                                        <label className="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">카테고리</label>
-                                        <div className="relative">
-                                            <select 
-                                                className="w-full bg-surface-container-lowest border-none rounded-2xl p-4 font-semibold text-on-surface text-sm appearance-none pr-8"
-                                                value={category}
-                                                onChange={(e) => setCategory(e.target.value)}
-                                            >
-                                                {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-                                            </select>
-                                            <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base pointer-events-none">expand_more</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-
-                        {isInstallment && (
-                            <section className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
-                                <div className="bg-primary text-on-primary rounded-3xl p-6 relative overflow-hidden shadow-lg shadow-primary/20">
-                                    <div className="relative z-10 flex justify-between items-center">
-                                        <div>
-                                            <p className="text-[10px] uppercase tracking-widest text-on-primary/60 font-bold mb-1">총 할부 금액</p>
-                                            <h3 className="font-bold text-2xl">₩ {formatCurrency(rawAmount)}</h3>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-[10px] uppercase tracking-widest text-on-primary/60 font-bold mb-1">할부 기간</p>
-                                            <div className="flex items-center justify-end gap-1">
-                                                <select 
-                                                    className="bg-transparent text-2xl font-bold appearance-none text-right focus:outline-none"
-                                                    value={months}
-                                                    onChange={(e) => setMonths(Number(e.target.value))}
-                                                >
-                                                    {[2,3,4,5,6,10,12,24].map(m => <option key={m} value={m} className="text-black">{m}</option>)}
-                                                </select>
-                                                <span className="text-xs font-semibold opacity-70">개월</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-                        )}
-                        <section className="pt-4">
-                            <div className="grid grid-cols-3 gap-0.5 bg-outline-variant/20 rounded-3xl overflow-hidden">
-                                {[1,2,3,4,5,6,7,8,9, "00", 0].map(n => (
-                                    <button key={n} onClick={() => handleDigit(n.toString())} className="aspect-[4/3] bg-surface-container-lowest active:bg-surface-container-high text-2xl font-bold transition-colors">{n}</button>
-                                ))}
-                                <button onClick={handleBackspace} className="aspect-[4/3] bg-surface-container-lowest active:bg-surface-container-high flex items-center justify-center">
-                                    <span className="material-symbols-outlined text-on-surface-variant">backspace</span>
-                                </button>
-                            </div>
-                        </section>
-                        <section className="pb-12">
-                            <button 
-                                onClick={handleSubmit} 
-                                disabled={!title || rawAmount <= 0}
-                                className={`w-full py-5 rounded-full font-bold text-lg shadow-xl shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 ${(!title || rawAmount <= 0) ? 'bg-surface-variant text-on-surface-variant' : 'bg-primary text-on-primary'}`}
-                            >
-                                <span>지출 등록하기</span>
-                                <span className="material-symbols-outlined text-[20px]">add_circle</span>
-                            </button>
-                        </section>
-                    </main>
-                    <BottomNavBar />
+                            <Box className="px-[18px] py-1">
+                                <FormRow label="항목명"><input value={title} placeholder="예: 점심" onChange={e => setTitle(e.target.value)} className={formControl + ' flex-1 px-0 placeholder:text-placeholder placeholder:font-normal'} /></FormRow>
+                                <FormRow label="쓴 날"><input type="date" value={date} onChange={e => setDate(e.target.value)} className={formControl + ' px-0'} /></FormRow>
+                                <FormRow label="결제 카드">
+                                    <span className="min-w-0 flex items-center gap-1.5">
+                                        <CardThumb color={getCardColor(cards, card)} />
+                                        <select value={card} onChange={e => setCard(e.target.value)} className={formControl + ' pl-1 pr-8 truncate'}>
+                                            {withCurrent(cards.map(c => c.name), card).map(n => <option key={n} value={n}>{n}</option>)}
+                                        </select>
+                                    </span>
+                                </FormRow>
+                                <FormRow label="카테고리">
+                                    <select value={category} onChange={e => setCategory(e.target.value)} className={formControl + ' pl-1 pr-8'}>
+                                        {withCurrent(categories, category).map(c => <option key={c} value={c}>{c}</option>)}
+                                    </select>
+                                </FormRow>
+                                <FormRow label="할부" last>
+                                    <select value={months} onChange={e => setMonths(Number(e.target.value))} className={formControl + ' pl-1 pr-8'}>
+                                        {monthOptions.map(m => <option key={m} value={m}>{m === 1 ? '일시불' : m + '개월'}</option>)}
+                                    </select>
+                                </FormRow>
+                            </Box>
+                            {isInstallment ? (
+                                <Box className="px-[18px] py-4 flex justify-between gap-3 text-base"><span className="text-on-surface-variant">매달 나가는 돈</span><span className="font-semibold tabular-nums">{formatCurrency(Math.floor(amount / months))}원</span></Box>
+                            ) : (
+                                <Box className="px-[18px]">
+                                    <button type="button" role="switch" aria-checked={useBudget} onClick={() => setUseBudget(!useBudget)} className="w-full py-3.5 flex items-center justify-between gap-3 text-left">
+                                        <span>
+                                            <span className="block text-base leading-[22px] font-semibold">생활비에서 빼기</span>
+                                            <span className="block text-[13px] leading-[18px] text-on-surface-variant">{budgetNote}</span>
+                                        </span>
+                                        <span className={`w-[52px] h-8 p-[3px] rounded-full shrink-0 flex transition-colors ${useBudget ? 'bg-primary justify-end' : 'bg-dot justify-start'}`}><span className="w-[26px] h-[26px] rounded-full bg-surface"></span></span>
+                                    </button>
+                                </Box>
+                            )}
+                        </main>
+                        <div className="mt-auto px-5 pt-4" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}>
+                            <button type="submit" disabled={!canSave} className="w-full h-14 rounded-2xl bg-primary text-on-primary text-[17px] font-bold disabled:bg-segment disabled:text-on-surface-variant">저장</button>
+                            {original && <button type="button" onClick={remove} className="mt-1 w-full h-12 text-[15px] font-semibold text-danger">삭제</button>}
+                        </div>
+                    </form>
                 </div>
             );
         };
@@ -1051,6 +1263,8 @@
                         <Routes>
                             <Route path="/" element={<DashboardPage />} />
                             <Route path="/timeline" element={<TimelinePage />} />
+                            <Route path="/installments" element={<InstallmentsPage />} />
+                            <Route path="/asset" element={<AssetPage />} />
                             <Route path="/archive" element={<ArchivePage />} />
                             <Route path="/add-expense" element={<AddExpensePage />} />
                         </Routes>
