@@ -1,9 +1,13 @@
-const CACHE_NAME = 'mysquare-v4';
+const CACHE_NAME = 'mysquare-v5';
 const urlsToCache = [
   './',
   './index.html',
   './manifest.json',
-  './icon512.png'
+  './icon192.png',
+  './icon512.png',
+  './apple-touch-icon.png',
+  './favicon.svg',
+  './favicon.png'
 ];
 
 self.addEventListener('install', event => {
