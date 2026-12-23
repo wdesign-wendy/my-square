@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mysquare-v3';
+const CACHE_NAME = 'mysquare-v4';
 const urlsToCache = [
   './',
   './index.html',
