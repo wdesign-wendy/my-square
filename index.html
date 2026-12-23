@@ -135,35 +135,27 @@
 
             // New states for Assets & Budget Diary
             const defaultAssets = [
-                { id: 'a1', name: '토스 키워봐요 적금', amount: 5200000, memo: '260801 만기' },
-                { id: 'a2', name: '토스 굴비 적금', amount: 900000, memo: '260825 만기' },
-                { id: 'a3', name: '토스 모으기통장', amount: 1300000, memo: '' },
-                { id: 'a4', name: '국민 주택청약', amount: 3600000, memo: '240111 가입(26.07 기준 31회차 납입)' },
-                { id: 'a5', name: '전세 보증금', amount: 5450000, memo: '' },
-                { id: 'a6', name: '아버님 용돈', amount: 500000, memo: '' },
+                { id: 'a1', name: '예시 적금', amount: 3000000, memo: '27.12.31 만기' },
+                { id: 'a2', name: '예시 비상금 통장', amount: 1000000, memo: '' },
+                { id: 'a3', name: '예시 청약 통장', amount: 1000000, memo: '' },
             ];
 
             const defaultSavingsGoal = {
-                targetAmount: 19000000,
-                targetDate: '2027-07-01',
-                memo: '매달 20만원 저축'
+                targetAmount: 10000000,
+                targetDate: '2027-12-31',
+                memo: '예시 목표: 1,000만원 모으기'
             };
 
             const defaultBudgetSettings = {
-                monthlyLimit: 600000,
-                fixedCosts: 850000,
-                fixedCostsMemo: '38(집세)+20(반차)+10(보험,교통)... = 85만원'
+                monthlyLimit: 500000,
+                fixedCosts: 300000,
+                fixedCostsMemo: '예시: 통신 + 교통 + 구독'
             };
 
             const defaultBudgetLogs = [
-                { id: 'b1', date: '2026-07-13', title: '생활비 지출', amount: 400450 },
-                { id: 'b2', date: '2026-07-14', title: '양쯔깐루', amount: 10900 },
-                { id: 'b3', date: '2026-07-14', title: '선풍기택배', amount: 3400 },
-                { id: 'b4', date: '2026-07-14', title: '아이폰할부', amount: 80000 },
-                { id: 'b5', date: '2026-07-15', title: '애플', amount: 1100 },
-                { id: 'b6', date: '2026-07-15', title: '속눈썹예약', amount: 20000 },
-                { id: 'b7', date: '2026-07-15', title: '삼성실비', amount: 18440 },
-                { id: 'b8', date: '2026-07-16', title: '컴포즈커피', amount: 2900 }
+                { id: 'b1', date: '2026-07-01', title: '예시 장보기', amount: 30000 },
+                { id: 'b2', date: '2026-07-02', title: '예시 점심', amount: 10000 },
+                { id: 'b3', date: '2026-07-03', title: '예시 커피', amount: 5000 }
             ];
 
             const [assets, setAssets] = useState(() => {
@@ -852,7 +844,7 @@
 
             // Sort oldest first for chronological running balance calculation
             const sortedLogs = [...currentMonthLogs].sort((a, b) => new Date(a.date) - new Date(b.date));
-            let runningBalance = budgetSettings ? budgetSettings.monthlyLimit : 600000;
+            let runningBalance = budgetSettings ? budgetSettings.monthlyLimit : 500000;
             const logsWithBalance = sortedLogs.map(log => {
                 runningBalance -= log.amount;
                 return { ...log, balanceAfter: runningBalance };
@@ -876,7 +868,7 @@
             const groupedList = Object.values(groupedLogs).sort((a, b) => new Date(b.date) - new Date(a.date));
 
             const totalSpent = currentMonthLogs.reduce((acc, curr) => acc + curr.amount, 0);
-            const monthlyLimitVal = budgetSettings ? budgetSettings.monthlyLimit : 600000;
+            const monthlyLimitVal = budgetSettings ? budgetSettings.monthlyLimit : 500000;
             const remainingBudget = monthlyLimitVal - totalSpent;
 
             const lastDay = new Date(year, month + 1, 0).getDate();
@@ -935,7 +927,7 @@
 
             const startEditBudget = () => {
                 setEditBudgetLimit(monthlyLimitVal.toLocaleString());
-                setEditBudgetFixed(budgetSettings && budgetSettings.fixedCosts ? budgetSettings.fixedCosts.toLocaleString() : '850000');
+                setEditBudgetFixed(budgetSettings && budgetSettings.fixedCosts ? budgetSettings.fixedCosts.toLocaleString() : '300,000');
                 setEditBudgetFixedMemo(budgetSettings && budgetSettings.fixedCostsMemo ? budgetSettings.fixedCostsMemo : '');
                 setIsEditingBudget(true);
             };
@@ -1013,7 +1005,7 @@
                                             value={editGoalMemo} 
                                             onChange={e => setEditGoalMemo(e.target.value)}
                                             className="w-full bg-surface-container-lowest border-none rounded-xl p-3 text-sm font-semibold text-on-surface"
-                                            placeholder="예: 27년 7월까지 1900만원 만들기"
+                                            placeholder="예: 1,000만원 모으기"
                                         />
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
@@ -1024,7 +1016,7 @@
                                                 value={editGoalAmount} 
                                                 onChange={e => handleNumberInput(e.target.value, setEditGoalAmount)}
                                                 className="w-full bg-surface-container-lowest border-none rounded-xl p-3 text-sm font-semibold text-on-surface"
-                                                placeholder="19,000,000"
+                                                placeholder="10,000,000"
                                             />
                                         </div>
                                         <div className="space-y-1">
@@ -1089,7 +1081,7 @@
                                             value={newAssetName} 
                                             onChange={e => setNewAssetName(e.target.value)}
                                             className="w-full bg-surface-container-lowest border-none rounded-xl p-2.5 text-xs font-semibold text-on-surface"
-                                            placeholder="예: 토스 키워봐요 적금"
+                                            placeholder="예: 정기 적금"
                                         />
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
@@ -1100,7 +1092,7 @@
                                                 value={newAssetAmount} 
                                                 onChange={e => handleNumberInput(e.target.value, setNewAssetAmount)}
                                                 className="w-full bg-surface-container-lowest border-none rounded-xl p-2.5 text-xs font-semibold text-on-surface"
-                                                placeholder="5,200,000"
+                                                placeholder="1,000,000"
                                             />
                                         </div>
                                         <div className="space-y-1">
@@ -1110,7 +1102,7 @@
                                                 value={newAssetMemo} 
                                                 onChange={e => setNewAssetMemo(e.target.value)}
                                                 className="w-full bg-surface-container-lowest border-none rounded-xl p-2.5 text-xs font-semibold text-on-surface"
-                                                placeholder="26.08.01 만기"
+                                                placeholder="27.12.31 만기"
                                             />
                                         </div>
                                     </div>
@@ -1204,7 +1196,7 @@
                                             value={editBudgetFixedMemo} 
                                             onChange={e => setEditBudgetFixedMemo(e.target.value)}
                                             className="w-full bg-surface-container-lowest border-none rounded-xl p-3 text-sm font-semibold text-on-surface"
-                                            placeholder="예: 38(집세)+20(반차)+10(보험,교통)..."
+                                            placeholder="예: 통신 + 교통 + 구독"
                                         />
                                     </div>
                                     <div className="flex gap-2 justify-end pt-1">
@@ -1251,14 +1243,14 @@
                                         value={newLogTitle} 
                                         onChange={e => setNewLogTitle(e.target.value)}
                                         className="w-full bg-surface-container-lowest border-none rounded-xl p-3 text-xs font-semibold text-on-surface"
-                                        placeholder="지출 항목 (예: 양쯔깐루)"
+                                        placeholder="지출 항목 (예: 점심)"
                                     />
                                     <input 
                                         type="text" 
                                         value={newLogAmount} 
                                         onChange={e => handleNumberInput(e.target.value, setNewLogAmount)}
                                         className="w-full bg-surface-container-lowest border-none rounded-xl p-3 text-xs font-semibold text-on-surface"
-                                        placeholder="금액 (예: 10,900)"
+                                        placeholder="금액 (예: 10,000)"
                                     />
                                 </div>
                                 <div className="flex gap-2">
